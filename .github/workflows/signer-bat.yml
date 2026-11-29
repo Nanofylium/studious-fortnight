@@ -1,0 +1,52 @@
+name: Signer-DagDos.bat (Windows)
+
+on:
+  push:
+    paths:
+      - "tools/signer-bat/**"
+      - "tools/pgp-site/openpgp.min.js"
+      - ".github/workflows/signer-bat.yml"
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and compare with the committed .bat
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/b"
+          python tools/signer-bat/build.py "$RUNNER_TEMP/b"
+          cmp "$RUNNER_TEMP/b/Signer-DagDos.bat" tools/signer-bat/Signer-DagDos.bat
+          sha256sum tools/signer-bat/Signer-DagDos.bat
+      - name: Run the .bat from a folder with spaces, accents and an apostrophe
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "Dağ Döş's downloads"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item tools/signer-bat/Signer-DagDos.bat (Join-Path $dir 'Signer-DagDos.bat')
+          $env:SIGNER_NO_OPEN = '1'
+          Push-Location $dir
+          cmd /c "Signer-DagDos.bat"
+          $code = $LASTEXITCODE
+          Pop-Location
+          if ($code -ne 0) { throw "bat exited with $code" }
+          $out = Join-Path $env:LOCALAPPDATA 'DagDosSigner\Signer-DagDos.html'
+          $a = (Get-FileHash $out -Algorithm SHA256).Hash
+          $b = (Get-FileHash (Join-Path $env:RUNNER_TEMP 'b\Signer-DagDos.html') -Algorithm SHA256).Hash
+          "unpacked: $a"; "built:    $b"
+          if ($a -ne $b) { throw 'unpacked page differs' }
+          # second run over the existing copy (the key in the browser stays, the page is refreshed)
+          Push-Location $dir; cmd /c "Signer-DagDos.bat"; Pop-Location
+          if ($LASTEXITCODE -ne 0) { throw 'second run failed' }
+      - name: Open the unpacked page in Edge and check it starts
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:LOCALAPPDATA 'DagDosSigner\Signer-DagDos.html'
+          $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+          $u = 'file:///' + ($out -replace '\\','/')
+          $dom = & $edge --headless=new --disable-gpu --no-first-run --virtual-time-budget=8000 --dump-dom $u 2>$null | Out-String
+          if ($dom -notmatch 'Dağ Döş Signer' -and $dom -notmatch 'Signer') { throw 'page did not render' }
+          if ($dom -notmatch 'id="hasKey" class="hide"' ) { "note: unexpected key state" }
+          "Edge rendered the Signer ($($dom.Length) chars)"
