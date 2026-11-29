@@ -101,6 +101,8 @@ jobs:
           "exit code: $code"
           if ($code -ne 3) { throw 'damaged bat was not refused' }
           if (Test-Path (Join-Path $dir 'Signer-DagDos.exe')) { throw 'damaged bat still wrote the exe' }
+          "refused as expected"
+          exit 0
       - name: The .exe it made starts (self-test in the real window)
         shell: bash
         run: |
