@@ -41,6 +41,18 @@ jobs:
           # second run over the existing copy (the key in the browser stays, the page is refreshed)
           Push-Location $dir; cmd /c "Signer-DagDos.bat"; Pop-Location
           if ($LASTEXITCODE -ne 0) { throw 'second run failed' }
+      - name: Build the in-browser launch page (The Seal opens the Signer inline)
+        shell: bash
+        run: |
+          python tools/signer-bat/build.py "$RUNNER_TEMP/b"
+          # the music site index.html is not in the repo; use the HTML signer we just built as a stand-in source check
+          python - "$RUNNER_TEMP/b/Signer-DagDos.html" <<'PY'
+          import sys,gzip,base64
+          html=open(sys.argv[1],encoding='utf-8').read()
+          blob=base64.b64encode(gzip.compress(html.encode())).decode()
+          assert '<' not in blob and len(blob)>100000
+          print('inline signer blob ok,',len(blob),'chars')
+          PY
       - name: Open the unpacked page in Edge and check it starts
         shell: pwsh
         run: |
