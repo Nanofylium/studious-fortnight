@@ -1,174 +1,200 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dağ Döş PGP</title>
-<meta name="description" content="Encriptar e decriptar mensagens e arquivos com PGP, direto no navegador. Compatível com Kleopatra e gpg.">
-<link rel="icon" href="logo.jpg">
-<link rel="stylesheet" href="estilo.css">
+<meta name="description" content="Encrypt and decrypt messages and files with PGP, right in your browser. Works with Kleopatra and gpg.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <header>
-    <img src="logo.jpg" alt="Dağ Döş">
-    <div>
-      <h1>Dağ Döş PGP</h1>
-      <p class="sub">Encripte e decripte mensagens e arquivos de qualquer tipo. Tudo acontece neste navegador: nada é enviado a servidor nenhum. Compatível com Kleopatra e gpg.</p>
-    </div>
-  </header>
+<div class="fallback"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette"></div>
 
-  <nav role="tablist">
-    <button role="tab" data-tab="encriptar" aria-selected="true">Encriptar</button>
-    <button role="tab" data-tab="decriptar">Decriptar</button>
-    <button role="tab" data-tab="chaves">Chaves</button>
-    <button role="tab" data-tab="ajuda">Como usar</button>
+<header class="top">
+  <div class="brand">Dağ Döş<small>PGP</small></div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="encrypt" aria-selected="true">Encrypt</button>
+    <button role="tab" data-tab="decrypt" aria-selected="false">Decrypt</button>
+    <button role="tab" data-tab="keys" aria-selected="false">Keys</button>
+    <button role="tab" data-tab="help" aria-selected="false">How to use</button>
   </nav>
+  <button class="wind" id="wind" type="button"><i></i>Wind</button>
+</header>
 
-  <!-- ENCRIPTAR -->
-  <section id="encriptar" class="on">
-    <h2>Para quem?</h2>
-    <p class="hint top0">Só quem tiver a chave secreta de um destes consegue abrir.</p>
-    <ul class="destinos" id="eDestinos"></ul>
-    <p class="hint" id="eSemDestinos">Nenhuma chave ainda. Crie a sua ou importe a de alguém na aba <strong>Chaves</strong>, ou use uma senha abaixo.</p>
-    <details>
-      <summary>Usar uma senha em vez de chave (opcional)</summary>
-      <label for="eSenhaSim">Senha para abrir</label>
-      <input id="eSenhaSim" type="password" autocomplete="new-password">
-      <p class="hint">Quem souber a senha abre, inclusive no Kleopatra. Combine a senha por outro canal.</p>
-    </details>
-    <label class="check"><input type="checkbox" id="eAssinar"><span>Assinar como <strong id="eAssinarNome">Dağ Döş</strong> (prova que foi você)</span></label>
+<main>
+  <div class="intro">
+    <img src="logo.webp" alt="Dağ Döş" width="640" height="640">
+    <p class="tag">Sealed on the mountain</p>
+    <p class="lead">Encrypt and decrypt messages and files of any kind. Everything happens in this browser: nothing is ever sent to a server. Works with Kleopatra and gpg.</p>
+  </div>
 
-    <h2 class="mt">Mensagem</h2>
-    <textarea id="eTexto" placeholder="Escreva a mensagem secreta…"></textarea>
-    <div class="row"><button class="btn" id="btnEncTexto">Encriptar mensagem</button></div>
-    <div class="msg" id="eMsgT"></div>
-    <div id="eSaidaBox" class="hide">
-      <textarea id="eSaida" readonly class="alto"></textarea>
+  <!-- ENCRYPT -->
+  <section id="encrypt" class="left on" role="tabpanel">
+    <div class="panel">
+      <div class="eyebrow">Encrypt</div>
+      <h2>Seal a message</h2>
+      <p class="latin">Only the holders of the right key can open it.</p>
+
+      <h3>For whom?</h3>
+      <p class="hint top0">Only someone holding the secret key of one of these can open it.</p>
+      <ul class="destinos" id="eDestinos"></ul>
+      <p class="hint" id="eSemDestinos">No keys yet. Create yours or import someone's in the <strong>Keys</strong> tab, or use a password below.</p>
+      <details>
+        <summary>Use a password instead of a key (optional)</summary>
+        <label for="eSenhaSim">Password to open it</label>
+        <input id="eSenhaSim" type="password" autocomplete="new-password">
+        <p class="hint">Anyone who knows the password can open it, in Kleopatra too. Share the password through another channel.</p>
+      </details>
+      <label class="check"><input type="checkbox" id="eAssinar"><span>Sign as <strong id="eAssinarNome">Dağ Döş</strong> (proves it came from you)</span></label>
+
+      <h3>Message</h3>
+      <textarea id="eTexto" placeholder="Write the secret message…"></textarea>
+      <div class="row"><button class="btn" id="btnEncTexto">Encrypt message</button></div>
+      <div class="msg" id="eMsgT"></div>
+      <div id="eSaidaBox" class="hide">
+        <textarea id="eSaida" readonly class="alto" aria-label="Encrypted message"></textarea>
+        <div class="row">
+          <button class="btn" id="btnCopiarEnc">Copy</button>
+          <button class="btn ghost" id="btnBaixarEnc">Download .asc</button>
+        </div>
+      </div>
+
+      <h3>Files</h3>
+      <p class="hint top0">Any file: .zip, .exe, .wav, .jpg, .pdf. Each one becomes <code>name.ext.gpg</code>, which Kleopatra opens with a double click.</p>
+      <div class="drop" id="eDrop">
+        <p>Drop files here</p>
+        <label class="btn ghost">or choose<input type="file" id="eArquivos" multiple hidden></label>
+      </div>
+      <div class="msg" id="eMsgA"></div>
+      <ul class="lista" id="eLista"></ul>
+    </div>
+  </section>
+
+  <!-- DECRYPT -->
+  <section id="decrypt" class="right" role="tabpanel">
+    <div class="panel">
+      <div class="eyebrow">Decrypt</div>
+      <h2>Open a seal</h2>
+      <p class="latin">Messages and files sent to you.</p>
+
+      <h3>Message</h3>
+      <textarea id="dTexto" placeholder="-----BEGIN PGP MESSAGE-----"></textarea>
+      <div class="row"><button class="btn" id="btnDecTexto">Decrypt message</button></div>
+
+      <h3>Files</h3>
+      <p class="hint top0"><code>.gpg</code>, <code>.pgp</code> or <code>.asc</code> files. The original is downloaded with its original name.</p>
+      <div class="drop" id="dDrop">
+        <p>Drop encrypted files here</p>
+        <label class="btn ghost">or choose<input type="file" id="dArquivos" multiple hidden></label>
+      </div>
+
+      <h3>How to open</h3>
+      <label for="dSenhaChave" id="dSenhaChaveLbl">Passphrase of the Dağ Döş key</label>
+      <input id="dSenhaChave" type="password" autocomplete="current-password">
+      <details>
+        <summary>Was it encrypted with a password?</summary>
+        <label for="dSenhaSim">Message password</label>
+        <input id="dSenhaSim" type="password" autocomplete="off">
+      </details>
+      <div class="msg" id="dMsg"></div>
+      <div id="dSaidaBox" class="hide">
+        <label for="dSaida">Opened message</label>
+        <textarea id="dSaida" readonly class="alto"></textarea>
+        <div class="row"><button class="btn" id="btnCopiarDec">Copy</button></div>
+      </div>
+      <ul class="lista" id="dLista"></ul>
+    </div>
+  </section>
+
+  <!-- KEYS -->
+  <section id="keys" class="left" role="tabpanel">
+    <div class="panel">
+      <div class="eyebrow">Keys</div>
+      <h2>Your key</h2>
+      <div id="semChave">
+        <p class="latin">A key pair: the <strong>public</strong> key, which you hand out so people can encrypt <em>for you</em>, and the <strong>secret</strong> key, which stays with you and opens and signs.</p>
+        <label for="gNome">Name</label>
+        <input id="gNome" type="text" value="Dağ Döş">
+        <label for="gEmail">Email (optional)</label>
+        <input id="gEmail" type="email" placeholder="contact@dagdosmusic.com.br">
+        <label for="gSenha">Key passphrase</label>
+        <input id="gSenha" type="password" autocomplete="new-password">
+        <label for="gSenha2">Repeat the passphrase</label>
+        <input id="gSenha2" type="password" autocomplete="new-password">
+        <div class="row"><button class="btn big" id="btnGerar">Generate key pair</button></div>
+        <div class="msg" id="gMsg"></div>
+        <h3>I already have a key</h3>
+        <p class="hint top0">Open the secret key backup (<code>.asc</code>): from the Dağ Döş Signer, from Kleopatra ("Backup Secret Keys") or from gpg.</p>
+        <div class="row"><label class="btn ghost">Open secret key backup<input type="file" id="iArq" accept=".asc,.gpg,.key,.txt,.pgp" hidden></label></div>
+        <div class="msg" id="iMsg"></div>
+      </div>
+
+      <div id="comChave" class="hide">
+        <div class="keybox">
+          <strong id="kNome"></strong>
+          <div class="hint">Fingerprint</div>
+          <div class="fp" id="kFp"></div>
+          <div class="hint" id="kData"></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnPub">Download public key</button>
+          <button class="btn ghost" id="btnPubCopia">Copy public key</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="btnPriv">Download secret key backup</button>
+          <button class="btn ghost hide" id="btnRev">Download revocation certificate</button>
+          <button class="btn ghost" id="btnRemover">Remove from this browser</button>
+        </div>
+        <p class="hint">Keep the backup off this computer. If you clear the browser data, the key here is gone; the backup brings it back.</p>
+        <div class="msg" id="kMsg"></div>
+      </div>
+
+      <h3>Contacts</h3>
+      <p class="hint top0">Public keys of the people who will receive your files. Ask them to export their public key in Kleopatra ("Export…") and send you the <code>.asc</code>.</p>
       <div class="row">
-        <button class="btn" id="btnCopiarEnc">Copiar</button>
-        <button class="btn ghost" id="btnBaixarEnc">Baixar .asc</button>
+        <label class="btn ghost">Import public key<input type="file" id="cArq" accept=".asc,.gpg,.key,.txt,.pgp,.pub" multiple hidden></label>
       </div>
+      <textarea id="cTexto" class="baixo" placeholder="or paste it here: -----BEGIN PGP PUBLIC KEY BLOCK-----" aria-label="Paste a public key"></textarea>
+      <div class="row"><button class="btn ghost" id="btnColar">Add pasted key</button></div>
+      <div class="msg" id="cMsg"></div>
+      <ul class="lista" id="cLista"></ul>
     </div>
-
-    <h2 class="mt">Arquivos</h2>
-    <p class="hint top0">Qualquer arquivo: .zip, .exe, .wav, .jpg, .pdf. Cada um vira <code>nome.ext.gpg</code>, que o Kleopatra abre com dois cliques.</p>
-    <div class="drop" id="eDrop">
-      <p>Arraste arquivos aqui</p>
-      <label class="btn ghost">ou escolha<input type="file" id="eArquivos" multiple hidden></label>
-    </div>
-    <div class="msg" id="eMsgA"></div>
-    <ul class="lista" id="eLista"></ul>
   </section>
 
-  <!-- DECRIPTAR -->
-  <section id="decriptar">
-    <h2>Mensagem</h2>
-    <textarea id="dTexto" placeholder="-----BEGIN PGP MESSAGE-----"></textarea>
-    <div class="row"><button class="btn" id="btnDecTexto">Decriptar mensagem</button></div>
-
-    <h2 class="mt">Arquivos</h2>
-    <p class="hint top0">Arquivos <code>.gpg</code>, <code>.pgp</code> ou <code>.asc</code>. O original é baixado com o nome de antes.</p>
-    <div class="drop" id="dDrop">
-      <p>Arraste arquivos encriptados aqui</p>
-      <label class="btn ghost">ou escolha<input type="file" id="dArquivos" multiple hidden></label>
+  <!-- HELP -->
+  <section id="help" class="right" role="tabpanel">
+    <div class="panel">
+      <div class="eyebrow">How to use</div>
+      <h2>The way up</h2>
+      <p class="latin">Four steps, and the first one only once.</p>
+      <h3>1. Once: your key</h3>
+      <p><strong>Keys</strong> tab → <strong>Generate key pair</strong>. Download the secret key backup and keep it off this computer. Download the public key and publish it (website, bio): that is what people use to encrypt <em>for you</em>.</p>
+      <p class="hint">Already have the key from the Dağ Döş Signer? Use "Open secret key backup". It is the same key and works for both.</p>
+      <h3>2. Send something secret</h3>
+      <ol>
+        <li>Import the person's public key in <strong>Keys → Contacts</strong>.</li>
+        <li>In <strong>Encrypt</strong>, tick the person (and yourself, so you can open it later).</li>
+        <li>Write the message or drop the files. Send the <code>.asc</code> / <code>.gpg</code> any way you like: email, WhatsApp, Drive. Without the secret key, nobody can open it.</li>
+      </ol>
+      <h3>3. They open it in Kleopatra</h3>
+      <p>Double-click the <code>.gpg</code> (or right-click → <em>Decrypt and verify</em>). For a message, copy the text and use <em>Clipboard → Decrypt and verify</em>. With "Sign as Dağ Döş" ticked, Kleopatra also shows that it came from you.</p>
+      <h3>4. Receive</h3>
+      <p>Anyone with your public key encrypts in Kleopatra (<em>Sign/Encrypt</em>, choosing Dağ Döş). You open it here in <strong>Decrypt</strong> with your passphrase.</p>
+      <h3>No key at all</h3>
+      <p>In Encrypt → "Use a password". Whoever has the password opens it here or in Kleopatra.</p>
+      <h3>Technical details</h3>
+      <p class="hint">OpenPGP (RFC 4880) with <a href="https://github.com/openpgpjs/openpgpjs" rel="noopener">OpenPGP.js</a> 6.3.2 (LGPL-3.0, unmodified). Ed25519/Curve25519 v4 keys; data with AES-256 and SEIPD v1, the format Kleopatra and gpg read. Your keys stay in this browser's storage, the secret one locked by your passphrase. The site makes no network requests: its own security header forbids them. Mountain scene from dagdosmusic.com, drawn with three.js 0.160.0 (MIT).</p>
     </div>
-
-    <h3>Como abrir</h3>
-    <label for="dSenhaChave" id="dSenhaChaveLbl">Senha da chave de Dağ Döş</label>
-    <input id="dSenhaChave" type="password" autocomplete="current-password">
-    <details>
-      <summary>Foi encriptado com uma senha?</summary>
-      <label for="dSenhaSim">Senha da mensagem</label>
-      <input id="dSenhaSim" type="password" autocomplete="off">
-    </details>
-    <div class="msg" id="dMsg"></div>
-    <div id="dSaidaBox" class="hide">
-      <label for="dSaida">Mensagem aberta</label>
-      <textarea id="dSaida" readonly class="alto"></textarea>
-      <div class="row"><button class="btn" id="btnCopiarDec">Copiar</button></div>
-    </div>
-    <ul class="lista" id="dLista"></ul>
   </section>
-
-  <!-- CHAVES -->
-  <section id="chaves">
-    <div id="semChave">
-      <h2>Sua chave</h2>
-      <p class="hint top0">Um par de chaves: a <strong>pública</strong> (você distribui; serve para encriptarem <em>para você</em>) e a <strong>secreta</strong> (só sua; serve para abrir e assinar).</p>
-      <label for="gNome">Nome</label>
-      <input id="gNome" type="text" value="Dağ Döş">
-      <label for="gEmail">E-mail (opcional)</label>
-      <input id="gEmail" type="email" placeholder="contato@dagdosmusic.com.br">
-      <label for="gSenha">Senha da chave</label>
-      <input id="gSenha" type="password" autocomplete="new-password">
-      <label for="gSenha2">Repita a senha</label>
-      <input id="gSenha2" type="password" autocomplete="new-password">
-      <div class="row"><button class="btn big" id="btnGerar">Gerar par de chaves</button></div>
-      <div class="msg" id="gMsg"></div>
-      <h3>Já tenho uma chave</h3>
-      <p class="hint top0">Abra o backup da chave secreta (<code>.asc</code>): do Assinador Dağ Döş, do Kleopatra ("Fazer backup das chaves secretas") ou do gpg.</p>
-      <div class="row"><label class="btn ghost">Abrir backup da chave secreta<input type="file" id="iArq" accept=".asc,.gpg,.key,.txt,.pgp" hidden></label></div>
-      <div class="msg" id="iMsg"></div>
-    </div>
-
-    <div id="comChave" class="hide">
-      <h2>Sua chave</h2>
-      <div class="keybox">
-        <strong id="kNome"></strong>
-        <div class="hint">Impressão digital</div>
-        <div class="fp" id="kFp"></div>
-        <div class="hint" id="kData"></div>
-      </div>
-      <div class="row">
-        <button class="btn" id="btnPub">Baixar chave pública</button>
-        <button class="btn ghost" id="btnPubCopia">Copiar chave pública</button>
-      </div>
-      <div class="row">
-        <button class="btn ghost" id="btnPriv">Baixar backup da chave secreta</button>
-        <button class="btn ghost hide" id="btnRev">Baixar certificado de revogação</button>
-        <button class="btn ghost" id="btnRemover">Remover deste navegador</button>
-      </div>
-      <p class="hint">Guarde o backup fora do computador. Se limpar os dados do navegador, a chave daqui some; o backup traz de volta.</p>
-      <div class="msg" id="kMsg"></div>
-    </div>
-
-    <h2 class="mt">Contatos</h2>
-    <p class="hint top0">Chaves públicas de quem vai receber seus arquivos. Peça para a pessoa exportar a chave pública no Kleopatra ("Exportar…") e mandar o <code>.asc</code>.</p>
-    <div class="row">
-      <label class="btn ghost">Importar chave pública<input type="file" id="cArq" accept=".asc,.gpg,.key,.txt,.pgp,.pub" multiple hidden></label>
-    </div>
-    <textarea id="cTexto" class="baixo" placeholder="ou cole aqui: -----BEGIN PGP PUBLIC KEY BLOCK-----"></textarea>
-    <div class="row"><button class="btn ghost" id="btnColar">Adicionar chave colada</button></div>
-    <div class="msg" id="cMsg"></div>
-    <ul class="lista" id="cLista"></ul>
-  </section>
-
-  <!-- AJUDA -->
-  <section id="ajuda">
-    <h2>Como usar</h2>
-    <h3>1. Uma vez: sua chave</h3>
-    <p>Aba <strong>Chaves</strong> → <strong>Gerar par de chaves</strong>. Baixe o backup da chave secreta e guarde fora do computador. Baixe a chave pública e publique (site, bio): é com ela que as pessoas encriptam <em>para você</em>.</p>
-    <p class="hint">Já tem a chave do Assinador Dağ Döş? Use "Abrir backup da chave secreta". É a mesma chave, serve para os dois.</p>
-    <h3>2. Mandar algo secreto para alguém</h3>
-    <ol>
-      <li>Importe a chave pública da pessoa em <strong>Chaves → Contatos</strong>.</li>
-      <li>Em <strong>Encriptar</strong>, marque a pessoa (e você, para conseguir abrir depois).</li>
-      <li>Escreva a mensagem ou arraste os arquivos. Mande o <code>.asc</code> / <code>.gpg</code> por onde quiser: e-mail, WhatsApp, Drive. Sem a chave secreta, ninguém abre.</li>
-    </ol>
-    <h3>3. A pessoa abre no Kleopatra</h3>
-    <p>Dois cliques no <code>.gpg</code> (ou botão direito → <em>Decriptar e verificar</em>). Para mensagem, copiar o texto e usar <em>Área de transferência → Decriptar e verificar</em>. Com "Assinar como Dağ Döş" marcado, o Kleopatra também mostra que foi você.</p>
-    <h3>4. Receber</h3>
-    <p>Quem tem sua chave pública encripta no Kleopatra (<em>Assinar/Encriptar</em>, escolhendo Dağ Döş). Você abre aqui em <strong>Decriptar</strong> com a sua senha.</p>
-    <h3>Sem chave nenhuma</h3>
-    <p>Em Encriptar → "Usar uma senha". Quem tiver a senha abre aqui ou no Kleopatra.</p>
-    <h3>Detalhes técnicos</h3>
-    <p class="hint">OpenPGP (RFC 4880) com <a href="https://github.com/openpgpjs/openpgpjs">OpenPGP.js</a> 6.3.2 (LGPL-3.0, sem modificações). Chaves Ed25519/Curve25519 v4; dados com AES-256 e SEIPD v1, o formato que o Kleopatra/gpg lê. Nenhuma requisição de rede: o site proíbe isso no próprio cabeçalho de segurança.</p>
-  </section>
-
-  <footer>Dağ Döş · OpenPGP no navegador · compatível com Kleopatra e gpg</footer>
 </main>
+<footer>© 2026 Dağ Döş · OpenPGP in the browser · works with Kleopatra and gpg</footer>
+
 <script src="openpgp.min.js"></script>
 <script src="app.js"></script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>
