@@ -3,8 +3,8 @@
   "RT_MANIFEST": {
     "#1": {
       "0409": {
-        "identity": { "name": "DagDos.Assinador", "version": "1.0.0.0" },
-        "description": "Assinador Dağ Döş",
+        "identity": { "name": "DagDos.Signer", "version": "1.0.0.0" },
+        "description": "Dağ Döş Signer",
         "minimum-os": "win10",
         "execution-level": "as invoker",
         "ui-access": false,
@@ -25,15 +25,15 @@
   "RT_VERSION": {
     "#1": {
       "0000": {
-        "fixed": { "file_version": "1.0.0.0", "product_version": "1.0.0.0" },
+        "fixed": { "file_version": "1.1.0.0", "product_version": "1.1.0.0" },
         "info": {
-          "0416": {
+          "0409": {
             "CompanyName": "Dağ Döş",
-            "FileDescription": "Assinador Dağ Döş (PGP)",
-            "FileVersion": "1.0.0",
-            "OriginalFilename": "Assinador-DagDos.exe",
-            "ProductName": "Assinador Dağ Döş",
-            "ProductVersion": "1.0.0"
+            "FileDescription": "Dağ Döş Signer (PGP)",
+            "FileVersion": "1.1.0",
+            "OriginalFilename": "Signer-DagDos.exe",
+            "ProductName": "Dağ Döş Signer",
+            "ProductVersion": "1.1.0"
           }
         }
       }

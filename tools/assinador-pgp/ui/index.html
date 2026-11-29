@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assinador Dağ Döş</title>
+<title>Dağ Döş Signer</title>
 <style>
 :root{
   --bg:#03050a;--card:#0a0f18;--card2:#0e1522;--ink:#e4eefc;--muted:#8a9bb5;--line:#1c2a40;
@@ -61,64 +61,64 @@ footer{color:var(--muted);font-size:.78rem;margin-top:20px;text-align:center}
   <header>
     <img src="{{LOGO}}" alt="">
     <div>
-      <h1>Assinador Dağ Döş</h1>
-      <p class="sub">Assine qualquer arquivo ou texto com PGP. Funciona sem internet, e a chave secreta nunca sai deste computador.</p>
+      <h1>Dağ Döş Signer</h1>
+      <p class="sub">Sign any file or text with PGP. Works offline, and the secret key never leaves this computer.</p>
     </div>
   </header>
 
   <nav role="tablist">
-    <button role="tab" data-tab="assinar" aria-selected="true">Assinar</button>
-    <button role="tab" data-tab="verificar">Verificar</button>
-    <button role="tab" data-tab="chave">Minha chave</button>
-    <button role="tab" data-tab="provar">Como provar que fui eu</button>
+    <button role="tab" data-tab="assinar" aria-selected="true">Sign</button>
+    <button role="tab" data-tab="verificar">Verify</button>
+    <button role="tab" data-tab="chave">My key</button>
+    <button role="tab" data-tab="provar">How to prove it was me</button>
   </nav>
 
   <!-- ASSINAR -->
   <section id="assinar" class="on">
-    <div id="avisoSemChave" class="msg info">Primeiro crie a sua chave na aba <strong>Minha chave</strong>. É um clique.</div>
+    <div id="avisoSemChave" class="msg info">First create your key in the <strong>My key</strong> tab. It takes one click.</div>
     <div id="lockBox" class="lock hide">
       <div id="lockTravada">
-        <label for="senha" style="margin-top:0">Senha da chave</label>
+        <label for="senha" style="margin-top:0">Key passphrase</label>
         <div class="row" style="margin-top:4px">
           <input id="senha" type="password" style="flex:1 1 220px" autocomplete="current-password">
-          <button class="btn" id="btnDestravar">Destravar</button>
+          <button class="btn" id="btnDestravar">Unlock</button>
         </div>
-        <p class="hint">Digite uma vez. Fica destravada até fechar o programa.</p>
+        <p class="hint">Type it once. The key stays unlocked until you close the program.</p>
       </div>
       <div id="lockAberta" class="row hide" style="margin-top:0;justify-content:space-between">
-        <span>🔓 Chave destravada: <strong id="lockNome"></strong></span>
-        <button class="btn ghost" id="btnTravar">Travar</button>
+        <span>🔓 Key unlocked: <strong id="lockNome"></strong></span>
+        <button class="btn ghost" id="btnTravar">Lock</button>
       </div>
     </div>
 
-    <h2>Arquivos</h2>
-    <p class="hint" style="margin-top:0">Qualquer arquivo: .zip, .jpg, .wav, .pdf. O arquivo não muda. Ao lado dele aparece um <code>.asc</code> com a assinatura (ex.: <code>capa.jpg</code> → <code>capa.jpg.asc</code>). Mande os dois juntos.</p>
-    <div class="row"><button class="btn big" id="btnEscolher">Escolher arquivos e assinar</button></div>
-    <p class="hint">Dica: arrastar arquivos para cima do ícone do programa também abre pronto para assinar.</p>
+    <h2>Files</h2>
+    <p class="hint" style="margin-top:0">Any file: .zip, .jpg, .wav, .pdf. The file does not change. A <code>.asc</code> with the signature appears next to it (e.g. <code>cover.jpg</code> → <code>cover.jpg.asc</code>). Send both together.</p>
+    <div class="row"><button class="btn big" id="btnEscolher">Choose files and sign</button></div>
+    <p class="hint">Tip: dropping files onto the program icon also opens it ready to sign them.</p>
     <div class="msg" id="aMsg"></div>
     <ul class="lista" id="aLista"></ul>
 
-    <h2 style="margin-top:26px">Texto</h2>
-    <textarea id="tEntrada" placeholder="Escreva ou cole aqui: um aviso, uma letra, o texto cifrado de uma música…"></textarea>
-    <div class="row"><button class="btn" id="btnAssTexto">Assinar texto</button></div>
+    <h2 style="margin-top:26px">Text</h2>
+    <textarea id="tEntrada" placeholder="Write or paste here: a notice, a lyric, the cipher of a song…"></textarea>
+    <div class="row"><button class="btn" id="btnAssTexto">Sign text</button></div>
     <div class="msg" id="tMsg"></div>
     <div id="tSaidaBox" class="hide">
-      <label for="tSaida">Texto assinado</label>
+      <label for="tSaida">Signed text</label>
       <textarea id="tSaida" readonly style="min-height:200px"></textarea>
-      <div class="row"><button class="btn" id="btnCopiaTexto">Copiar</button></div>
+      <div class="row"><button class="btn" id="btnCopiaTexto">Copy</button></div>
     </div>
   </section>
 
   <!-- VERIFICAR -->
   <section id="verificar">
-    <h2>Verificar um arquivo</h2>
-    <p class="hint" style="margin-top:0">Escolha o arquivo (ou o <code>.asc</code> dele). A assinatura ao lado é achada sozinha.</p>
-    <div class="row"><button class="btn big" id="btnVerArq">Escolher arquivo para verificar</button></div>
-    <h3>ou um texto assinado</h3>
+    <h2>Verify a file</h2>
+    <p class="hint" style="margin-top:0">Choose the file (or its <code>.asc</code>). The signature next to it is found automatically.</p>
+    <div class="row"><button class="btn big" id="btnVerArq">Choose a file to verify</button></div>
+    <h3>or a signed text</h3>
     <textarea id="vTexto" placeholder="-----BEGIN PGP SIGNED MESSAGE-----"></textarea>
-    <div class="row"><button class="btn" id="btnVerTexto">Verificar texto</button></div>
-    <h3>Chave de outra pessoa (opcional)</h3>
-    <p class="hint" style="margin-top:0">Em branco, confere com a chave do Dağ Döş deste computador.</p>
+    <div class="row"><button class="btn" id="btnVerTexto">Verify text</button></div>
+    <h3>Someone else's key (optional)</h3>
+    <p class="hint" style="margin-top:0">Leave it empty to check against the Dağ Döş key on this computer.</p>
     <textarea id="vChave" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----" style="min-height:70px"></textarea>
     <div class="msg" id="vMsg"></div>
   </section>
@@ -126,78 +126,78 @@ footer{color:var(--muted);font-size:.78rem;margin-top:20px;text-align:center}
   <!-- CHAVE -->
   <section id="chave">
     <div id="semChave">
-      <h2>Gerar o par de chaves</h2>
-      <p class="hint" style="margin-top:0">Cria duas chaves que andam juntas: a <strong>secreta</strong> (só sua, assina) e a <strong>pública</strong> (de todo mundo, confere). Faça isso uma vez só.</p>
-      <label for="gNome">Nome</label>
+      <h2>Generate the key pair</h2>
+      <p class="hint" style="margin-top:0">Creates two keys that belong together: the <strong>secret</strong> one (only yours, it signs) and the <strong>public</strong> one (for everyone, it checks). Do this only once.</p>
+      <label for="gNome">Name</label>
       <input id="gNome" type="text" value="Dağ Döş">
-      <label for="gEmail">E-mail (opcional)</label>
-      <input id="gEmail" type="email" placeholder="contato@dagdosmusic.com.br">
-      <label for="gSenha">Senha da chave</label>
+      <label for="gEmail">Email (optional)</label>
+      <input id="gEmail" type="email" placeholder="contact@dagdosmusic.com.br">
+      <label for="gSenha">Key passphrase</label>
       <input id="gSenha" type="password" autocomplete="new-password">
-      <label for="gSenha2">Repita a senha</label>
+      <label for="gSenha2">Repeat the passphrase</label>
       <input id="gSenha2" type="password" autocomplete="new-password">
-      <p class="hint">Use uma frase longa que você não esquece. Sem ela ninguém assina, nem você.</p>
-      <div class="row"><button class="btn big" id="btnGerar">Gerar par de chaves</button></div>
+      <p class="hint">Use a long sentence you will not forget. Without it nobody can sign, not even you.</p>
+      <div class="row"><button class="btn big" id="btnGerar">Generate key pair</button></div>
       <div class="msg" id="gMsg"></div>
 
-      <h3>Já tenho uma chave</h3>
-      <p class="hint" style="margin-top:0">Abra o backup da chave secreta (<code>.asc</code>), feito por este programa, pela página do assinador ou pelo gpg/Kleopatra.</p>
-      <div class="row"><button class="btn ghost" id="btnImportar">Abrir backup da chave secreta</button></div>
+      <h3>I already have a key</h3>
+      <p class="hint" style="margin-top:0">Open the secret key backup (<code>.asc</code>) made by this program, by the Signer page or by gpg/Kleopatra.</p>
+      <div class="row"><button class="btn ghost" id="btnImportar">Open secret key backup</button></div>
       <div class="msg" id="iMsg"></div>
     </div>
 
     <div id="comChave" class="hide">
-      <h2>Sua chave</h2>
+      <h2>Your key</h2>
       <div class="keybox">
         <div><strong id="kNome"></strong></div>
-        <div class="hint" style="margin:2px 0 4px">Impressão digital (é a "identidade" da chave)</div>
+        <div class="hint" style="margin:2px 0 4px">Fingerprint (the key's "identity")</div>
         <div class="fp" id="kFp"></div>
         <div class="hint" id="kData"></div>
       </div>
 
-      <h3>1. Publicar a chave pública</h3>
-      <p class="hint" style="margin-top:0">Coloque no site, ex.: <code>dagdosmusic.com.br/dagdos.asc</code>, e escreva a impressão digital na mesma página.</p>
+      <h3>1. Publish the public key</h3>
+      <p class="hint" style="margin-top:0">Put it on the website, e.g. <code>dagdosmusic.com/dagdos.asc</code>, and write the fingerprint on the same page.</p>
       <div class="row">
-        <button class="btn" id="btnPub">Salvar chave pública</button>
-        <button class="btn ghost" id="btnPubCopia">Copiar chave pública</button>
+        <button class="btn" id="btnPub">Save public key</button>
+        <button class="btn ghost" id="btnPubCopia">Copy public key</button>
       </div>
 
-      <h3>2. Guardar o backup</h3>
-      <p class="hint" style="margin-top:0">Guarde num pendrive ou cofre de senhas. Nunca publique estes dois.</p>
+      <h3>2. Keep the backup</h3>
+      <p class="hint" style="margin-top:0">Keep it on a USB stick or in a password manager. Never publish these two.</p>
       <div class="row">
-        <button class="btn ghost" id="btnPriv">Salvar backup da chave secreta</button>
-        <button class="btn ghost" id="btnRev">Salvar certificado de revogação</button>
+        <button class="btn ghost" id="btnPriv">Save secret key backup</button>
+        <button class="btn ghost" id="btnRev">Save revocation certificate</button>
       </div>
-      <p class="hint">O certificado de revogação avisa o mundo que a chave não vale mais, se ela vazar ou a senha for perdida.</p>
+      <p class="hint">The revocation certificate tells the world the key is no longer valid, if it leaks or the passphrase is lost.</p>
 
-      <h3>Este computador</h3>
-      <p class="hint" style="margin-top:0">A chave fica guardada (protegida pela senha) em <code id="kPasta"></code></p>
-      <div class="row"><button class="btn ghost" id="btnRemover">Remover chave deste computador</button></div>
+      <h3>This computer</h3>
+      <p class="hint" style="margin-top:0">The key is stored here, locked by the passphrase: <code id="kPasta"></code></p>
+      <div class="row"><button class="btn ghost" id="btnRemover">Remove the key from this computer</button></div>
       <div class="msg" id="kMsg"></div>
     </div>
   </section>
 
   <!-- PROVAR -->
   <section id="provar">
-    <h2>Como alguém confirma que foi você</h2>
-    <p>A ideia é simples: só a sua chave <strong>secreta</strong> consegue fazer uma assinatura que a sua chave <strong>pública</strong> aceita. Se mudar um único byte do arquivo, a assinatura deixa de bater.</p>
+    <h2>How someone confirms it was you</h2>
+    <p>The idea is simple: only your <strong>secret</strong> key can make a signature that your <strong>public</strong> key accepts. If a single byte of the file changes, the signature no longer matches.</p>
     <ol class="passos">
-      <li><strong>Você publica</strong> a chave pública e a impressão digital num lugar que é seu: o site <code>dagdosmusic.com.br</code>, a bio do Instagram, o Bandcamp. Quanto mais lugares seus mostrarem a mesma impressão digital, mais difícil alguém se passar por você.</li>
-      <li><strong>Você assina</strong> o arquivo aqui e manda o arquivo junto com o <code>.asc</code>.</li>
-      <li><strong>A pessoa baixa</strong> a sua chave pública do site e confere a impressão digital.</li>
-      <li><strong>A pessoa verifica</strong> com qualquer programa PGP. Se aparecer "assinatura boa" com o nome Dağ Döş e a mesma impressão digital do site, foi você, e o arquivo é exatamente o que você assinou.</li>
+      <li><strong>You publish</strong> the public key and the fingerprint somewhere that is yours: the <code>dagdosmusic.com</code> website, your Instagram bio, Bandcamp. The more of your places show the same fingerprint, the harder it is for anyone to pretend to be you.</li>
+      <li><strong>You sign</strong> the file here and send it together with the <code>.asc</code>.</li>
+      <li><strong>They download</strong> your public key from the website and check the fingerprint.</li>
+      <li><strong>They verify</strong> with any PGP program. If it says "good signature" with the name Dağ Döş and the same fingerprint as the website, it was you, and the file is exactly what you signed.</li>
     </ol>
-    <h3>Com o gpg (Windows, Mac, Linux)</h3>
-<pre>gpg --import dag-dos-chave-publica.asc
-gpg --verify capa.jpg.asc capa.jpg</pre>
-    <p class="hint">Deve aparecer <code>Good signature from "Dağ Döş"</code> e a impressão digital. O aviso "not certified with a trusted signature" é normal: só quer dizer que a pessoa ainda não marcou sua chave como confiável no gpg dela.</p>
-    <h3>No Kleopatra (Windows) ou GPG Suite (Mac)</h3>
-    <p class="hint" style="margin-top:0">Importar a chave pública, depois clicar com o botão direito no <code>.asc</code> e escolher verificar.</p>
-    <h3>Neste programa</h3>
-    <p class="hint" style="margin-top:0">Aba Verificar. Se for a sua chave, aparece "Assinado por Dağ Döş" em verde.</p>
+    <h3>With gpg (Windows, Mac, Linux)</h3>
+<pre>gpg --import dag-dos-public-key.asc
+gpg --verify cover.jpg.asc cover.jpg</pre>
+    <p class="hint">It should show <code>Good signature from "Dağ Döş"</code> and the fingerprint. The warning "not certified with a trusted signature" is normal: it only means they have not marked your key as trusted in their own gpg yet.</p>
+    <h3>In Kleopatra (Windows) or GPG Suite (Mac)</h3>
+    <p class="hint" style="margin-top:0">Import the public key, then right-click the <code>.asc</code> and choose verify.</p>
+    <h3>In this program</h3>
+    <p class="hint" style="margin-top:0">The Verify tab. If it is your key, it shows "Signed by Dağ Döş" in green.</p>
   </section>
 
-  <footer>Formato OpenPGP (Ed25519) · compatível com gpg, Kleopatra, GPG Suite</footer>
+  <footer>OpenPGP format (Ed25519) · works with gpg, Kleopatra, GPG Suite</footer>
 </main>
 
 <script>
@@ -212,8 +212,8 @@ function copiar(txt,msgId){
   var t=document.createElement("textarea");t.value=txt;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();
   var ok=false;try{ok=document.execCommand("copy")}catch(e){}
   t.remove();
-  if(ok)show(msgId,"ok","Copiado.");
-  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){show(msgId,"ok","Copiado.")},function(){show(msgId,"bad","Não deu para copiar.")});
+  if(ok)show(msgId,"ok","Copied.");
+  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){show(msgId,"ok","Copied.")},function(){show(msgId,"bad","Could not copy.")});
 }
 async function acao(btn,fn){btn.disabled=true;try{await fn()}finally{btn.disabled=false}}
 
@@ -234,14 +234,14 @@ function aplicar(s){
   $("lockTravada").classList.toggle("hide",!!st.destravada);$("lockAberta").classList.toggle("hide",!st.destravada);
   if(st.temChave){
     $("kNome").textContent=st.nome;$("lockNome").textContent=st.nome;
-    $("kFp").textContent=st.impressao;$("kData").textContent="Criada em "+st.criada;
+    $("kFp").textContent=st.impressao;$("kData").textContent="Created "+st.criada;
     $("kPasta").textContent=st.pasta;
   }
 }
 
 async function destravar(){
   var s=$("senha").value;
-  if(!s){show("aMsg","bad","Digite a senha da chave.");$("senha").focus();return false}
+  if(!s){show("aMsg","bad","Type the key passphrase.");$("senha").focus();return false}
   try{aplicar(await pgpDestravar(s));$("senha").value="";clear("aMsg");if(pendentes){var p=pendentes;pendentes=null;setTimeout(function(){assinarCaminhos(p)},0)}return true}
   catch(e){show("aMsg","bad",msgErro(e));$("senha").select();return false}
 }
@@ -257,23 +257,23 @@ $("btnTravar").addEventListener("click",async function(){aplicar(await pgpTravar
 // assinar arquivos
 async function assinarCaminhos(caminhos){
   if(!caminhos||!caminhos.length)return;
-  if(!(await garantirAberta())){show("aMsg","info",(st.temChave?"Digite a senha e clique Destravar. ":"")+"Os arquivos esperam:\n"+caminhos.join("\n"));pendentes=caminhos;return}
-  show("aMsg","info","Assinando "+caminhos.length+" arquivo(s)…");
+  if(!(await garantirAberta())){show("aMsg","info",(st.temChave?"Type the passphrase and click Unlock. ":"")+"These files are waiting:\n"+caminhos.join("\n"));pendentes=caminhos;return}
+  show("aMsg","info","Signing "+caminhos.length+" file(s)…");
   try{
     var r=await pgpAssinarCaminhos(caminhos);
     var ok=r.filter(function(x){return !x.erro}).length;
-    show("aMsg",ok===r.length?"ok":"bad",ok===r.length?"Pronto. "+ok+" arquivo(s) assinado(s). A assinatura ficou ao lado de cada um.":"Alguns arquivos falharam.");
+    show("aMsg",ok===r.length?"ok":"bad",ok===r.length?"Done. "+ok+" file(s) signed. The signature is next to each one.":"Some files failed.");
     var ul=$("aLista");ul.innerHTML="";
     r.forEach(function(x){
       var li=document.createElement("li");
       li.textContent=x.erro?("✖ "+x.arquivo+": "+x.erro):("✔ "+x.arquivo+"  →  "+x.assinatura);
-      if(!x.erro){var a=document.createElement("a");a.textContent="mostrar na pasta";a.onclick=function(){pgpMostrarNaPasta(x.caminho+".asc")};li.appendChild(a)}
+      if(!x.erro){var a=document.createElement("a");a.textContent="show in folder";a.onclick=function(){pgpMostrarNaPasta(x.caminho+".asc")};li.appendChild(a)}
       ul.appendChild(li);
     });
   }catch(e){show("aMsg","bad",msgErro(e))}
 }
 $("btnEscolher").addEventListener("click",function(){acao(this,async function(){
-  if(!st.temChave){irPara("chave");show("gMsg","info","Crie sua chave primeiro.");return}
+  if(!st.temChave){irPara("chave");show("gMsg","info","Create your key first.");return}
   if(!(await garantirAberta()))return;
   var fs=await pgpEscolherArquivos();
   await assinarCaminhos(fs);
@@ -281,9 +281,9 @@ $("btnEscolher").addEventListener("click",function(){acao(this,async function(){
 
 // assinar texto
 $("btnAssTexto").addEventListener("click",function(){acao(this,async function(){
-  if(!$("tEntrada").value.trim())return show("tMsg","bad","Escreva o texto primeiro.");
-  if(!(await garantirAberta()))return show("tMsg","bad","Digite a senha lá em cima e clique Destravar.");
-  try{$("tSaida").value=await pgpAssinarTexto($("tEntrada").value);$("tSaidaBox").classList.remove("hide");show("tMsg","ok","Assinado por "+st.nome+".")}
+  if(!$("tEntrada").value.trim())return show("tMsg","bad","Write the text first.");
+  if(!(await garantirAberta()))return show("tMsg","bad","Type the passphrase at the top and click Unlock.");
+  try{$("tSaida").value=await pgpAssinarTexto($("tEntrada").value);$("tSaidaBox").classList.remove("hide");show("tMsg","ok","Signed by "+st.nome+".")}
   catch(e){show("tMsg","bad",msgErro(e))}
 })});
 $("btnCopiaTexto").addEventListener("click",function(){copiar($("tSaida").value,"tMsg")});
@@ -291,14 +291,14 @@ $("btnCopiaTexto").addEventListener("click",function(){copiar($("tSaida").value,
 // verificar
 function mostrarResultado(r){
   if(r.valida){
-    var t=(r.ehDono?"✔ Assinado por Dağ Döş (a sua chave)":"✔ Assinatura válida")+"\n";
-    if(r.arquivo)t+="Arquivo: "+r.arquivo+"\n";
-    t+="Quem assinou: "+r.quem+"\nImpressão digital: "+r.impressao+"\nQuando: "+r.data;
+    var t=(r.ehDono?"✔ Signed by Dağ Döş (your key)":"✔ Valid signature")+"\n";
+    if(r.arquivo)t+="File: "+r.arquivo+"\n";
+    t+="Signed by: "+r.quem+"\nFingerprint: "+r.impressao+"\nWhen: "+r.data;
     show("vMsg","ok",t);
   }else show("vMsg","bad",(r.arquivo?r.arquivo+"\n":"")+r.motivo);
 }
 $("btnVerArq").addEventListener("click",function(){acao(this,async function(){
-  try{var c=await pgpEscolherParaVerificar();if(!c)return;show("vMsg","info","Verificando…");mostrarResultado(await pgpVerificarCaminho(c,$("vChave").value))}
+  try{var c=await pgpEscolherParaVerificar();if(!c)return;show("vMsg","info","Verifying…");mostrarResultado(await pgpVerificarCaminho(c,$("vChave").value))}
   catch(e){show("vMsg","bad",msgErro(e))}
 })});
 $("btnVerTexto").addEventListener("click",function(){acao(this,async function(){
@@ -309,20 +309,20 @@ $("btnVerTexto").addEventListener("click",function(){acao(this,async function(){
 // chave
 $("btnGerar").addEventListener("click",function(){acao(this,async function(){
   var s1=$("gSenha").value,s2=$("gSenha2").value;
-  if(s1!==s2)return show("gMsg","bad","As duas senhas não são iguais.");
-  show("gMsg","info","Gerando…");
+  if(s1!==s2)return show("gMsg","bad","The two passphrases do not match.");
+  show("gMsg","info","Generating…");
   try{
     aplicar(await pgpGerarChave($("gNome").value,$("gEmail").value,s1));
     $("gSenha").value=$("gSenha2").value="";clear("gMsg");
-    show("kMsg","ok","Par de chaves criado. Agora: salve a chave pública para o site, e guarde o backup e o certificado de revogação fora do computador.");
+    show("kMsg","ok","Key pair created. Now save the public key for the website, and keep the backup and the revocation certificate off this computer.");
   }catch(e){show("gMsg","bad",msgErro(e))}
 })});
 $("btnImportar").addEventListener("click",function(){acao(this,async function(){
-  try{var s=await pgpImportarChave();aplicar(s);if(s.temChave)show("kMsg","ok","Chave aberta. Digite a senha na aba Assinar para usar.")}
+  try{var s=await pgpImportarChave();aplicar(s);if(s.temChave)show("kMsg","ok","Key opened. Type the passphrase in the Sign tab to use it.")}
   catch(e){show("iMsg","bad",msgErro(e))}
 })});
 function exportar(qual){return function(){acao(this,async function(){
-  try{var p=await pgpExportar(qual);if(p)show("kMsg","ok","Salvo em:\n"+p)}
+  try{var p=await pgpExportar(qual);if(p)show("kMsg","ok","Saved to:\n"+p)}
   catch(e){show("kMsg","bad",msgErro(e))}
 })}}
 $("btnPub").addEventListener("click",exportar("publica"));
@@ -330,12 +330,12 @@ $("btnPriv").addEventListener("click",exportar("secreta"));
 $("btnRev").addEventListener("click",exportar("revogacao"));
 $("btnPubCopia").addEventListener("click",async function(){try{copiar(await pgpChavePublica(),"kMsg")}catch(e){show("kMsg","bad",msgErro(e))}});
 $("btnRemover").addEventListener("click",async function(){
-  if(this.dataset.conf!=="1"){this.dataset.conf="1";this.textContent="Clique de novo para confirmar (salvou o backup?)";return}
-  this.dataset.conf="";this.textContent="Remover chave deste computador";
+  if(this.dataset.conf!=="1"){this.dataset.conf="1";this.textContent="Click again to confirm (did you save the backup?)";return}
+  this.dataset.conf="";this.textContent="Remove the key from this computer";
   aplicar(await pgpRemoverChave());clear("kMsg");
 });
 
-// início
+// start
 (async function(){
   try{
     aplicar(await pgpEstado());
@@ -344,7 +344,7 @@ $("btnRemover").addEventListener("click",async function(){
     if(args&&args.length){
       var asc=args.filter(function(a){return /\.(asc|sig)$/i.test(a)});
       if(asc.length===args.length){irPara("verificar");mostrarResultado(await pgpVerificarCaminho(args[0],""))}
-      else if(st.temChave){show("aMsg","info","Digite a senha e clique Destravar para assinar:\n"+args.join("\n"));pendentes=args;$("senha").focus()}
+      else if(st.temChave){show("aMsg","info","Type the passphrase and click Unlock to sign:\n"+args.join("\n"));pendentes=args;$("senha").focus()}
     }
   }catch(e){show("aMsg","bad",msgErro(e))}
   window.__pronto=true;

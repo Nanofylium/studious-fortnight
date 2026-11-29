@@ -63,13 +63,13 @@ func filtroW(tipo string) []uint16 {
 	var f string
 	switch tipo {
 	case "chave":
-		f = "Chaves PGP (*.asc, *.gpg, *.key)\x00*.asc;*.gpg;*.key;*.txt\x00Todos os arquivos\x00*.*\x00\x00"
+		f = "PGP keys (*.asc, *.gpg, *.key)\x00*.asc;*.gpg;*.key;*.txt\x00All files\x00*.*\x00\x00"
 	case "assinatura":
-		f = "Assinaturas (*.asc, *.sig)\x00*.asc;*.sig;*.gpg\x00Todos os arquivos\x00*.*\x00\x00"
+		f = "Signatures (*.asc, *.sig)\x00*.asc;*.sig;*.gpg\x00All files\x00*.*\x00\x00"
 	case "asc":
-		f = "Arquivo PGP (*.asc)\x00*.asc\x00Todos os arquivos\x00*.*\x00\x00"
+		f = "PGP file (*.asc)\x00*.asc\x00All files\x00*.*\x00\x00"
 	default:
-		f = "Todos os arquivos\x00*.*\x00\x00"
+		f = "All files\x00*.*\x00\x00"
 	}
 	return utf16.Encode([]rune(f))
 }

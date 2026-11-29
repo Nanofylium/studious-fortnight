@@ -34,7 +34,7 @@ func novoAutoteste(dir string) *autoteste {
 	_ = os.WriteFile(filepath.Join(dir, "álbum teste.zip"), []byte("PK conteudo de teste do zip \x00\x01\x02"), 0o644)
 	_ = os.WriteFile(filepath.Join(dir, "capa.jpg"), []byte("\xff\xd8\xff jpeg de teste"), 0o644)
 	t.fila = []string{
-		filepath.Join(dir, "dag-dos-chave-publica.asc"), // 1. salvar chave pública
+		filepath.Join(dir, "dag-dos-public-key.asc"), // 1. salvar chave pública
 		filepath.Join(dir, "álbum teste.zip"),           // 2. escolher arquivos para assinar
 		filepath.Join(dir, "álbum teste.zip"),           // 3. verificar arquivo
 	}
@@ -230,7 +230,7 @@ const roteiroJS = `
     R.impressao=$("kFp").textContent;R.nome=$("kNome").textContent;
     P("chave gerada");
     $("btnPub").click();
-    await esperar(function(){return /Salvo/.test($("kMsg").textContent)});
+    await esperar(function(){return /Saved/.test($("kMsg").textContent)});
     R.salvoPublica=$("kMsg").textContent;
     P("chave publica salva pelo dialogo");
     document.querySelector('nav button[data-tab=assinar]').click();
@@ -248,10 +248,10 @@ const roteiroJS = `
     P("texto assinado");
     document.querySelector('nav button[data-tab=verificar]').click();
     $("btnVerArq").click();
-    await esperar(function(){return /Assinado|INVÁLIDA|Não/.test($("vMsg").textContent)});
+    await esperar(function(){return /Signed|Valid|INVALID|No |Could/.test($("vMsg").textContent)});
     R.verificarArquivo=$("vMsg").textContent;
     $("vTexto").value=R.textoAssinado;$("btnVerTexto").click();
-    await esperar(function(){return /Assinado/.test($("vMsg").textContent)&&$("vMsg").textContent!==R.verificarArquivo});
+    await esperar(function(){return /Signed/.test($("vMsg").textContent)&&$("vMsg").textContent!==R.verificarArquivo});
     R.verificarTexto=$("vMsg").textContent;
     var adult=await pgpVerificarTexto(R.textoAssinado.replace("oficial","falso"),"");
     R.adulterado=adult;

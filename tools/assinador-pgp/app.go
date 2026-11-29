@@ -52,7 +52,20 @@ func pastaDados() string {
 	if err != nil {
 		base = "."
 	}
-	return filepath.Join(base, "Dag Dos Assinador")
+	novo := filepath.Join(base, "Dag Dos Signer")
+	// the first versions kept the key in "Dag Dos Assinador": move it over once
+	velho := filepath.Join(base, "Dag Dos Assinador")
+	if _, err := os.Stat(filepath.Join(novo, arqSecreta)); err != nil {
+		if _, err := os.Stat(filepath.Join(velho, arqSecreta)); err == nil {
+			_ = os.MkdirAll(novo, 0o700)
+			for _, n := range []string{arqSecreta, arqPublica, arqRevog} {
+				if b, err := os.ReadFile(filepath.Join(velho, n)); err == nil {
+					_ = os.WriteFile(filepath.Join(novo, n), b, 0o600)
+				}
+			}
+		}
+	}
+	return novo
 }
 
 func NovoApp(plat Plataforma, args []string) *App {
@@ -90,7 +103,7 @@ func (a *App) GerarChave(nome, email, senha string) (Estado, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.chave != nil {
-		return a.estado(), errors.New("Já existe uma chave. Remova a atual antes de criar outra.")
+		return a.estado(), errors.New("A key already exists. Remove it before creating another one.")
 	}
 	priv, pub, rev, err := GerarChave(nome, email, senha)
 	if err != nil {
@@ -131,7 +144,7 @@ func (a *App) importar(dados []byte) (Estado, error) {
 func (a *App) ImportarChave() (Estado, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	fs := a.plat.AbrirArquivos("Abrir o backup da chave secreta", false, "chave")
+	fs := a.plat.AbrirArquivos("Open the secret key backup", false, "chave")
 	if len(fs) == 0 {
 		return a.estado(), nil
 	}
@@ -234,16 +247,16 @@ func (a *App) Exportar(qual string) (string, error) {
 			return "", err
 		}
 		_ = os.WriteFile(a.p(arqPublica), []byte(pub), 0o644)
-		origem, nome, titulo = arqPublica, "dag-dos-chave-publica.asc", "Salvar a chave pública (para o site)"
+		origem, nome, titulo = arqPublica, "dag-dos-public-key.asc", "Save the public key (for the website)"
 	case "secreta":
-		origem, nome, titulo = arqSecreta, "dag-dos-chave-SECRETA-backup.asc", "Salvar o backup da chave secreta"
+		origem, nome, titulo = arqSecreta, "dag-dos-SECRET-key-backup.asc", "Save the secret key backup"
 	case "revogacao":
-		origem, nome, titulo = arqRevog, "dag-dos-revogacao.asc", "Salvar o certificado de revogação"
+		origem, nome, titulo = arqRevog, "dag-dos-revocation.asc", "Save the revocation certificate"
 		if _, err := os.Stat(a.p(arqRevog)); err != nil {
-			return "", errors.New("Digite a senha (em Assinar) uma vez para criar o certificado de revogação.")
+			return "", errors.New("Type the passphrase once (in Sign) to create the revocation certificate.")
 		}
 	default:
-		return "", errors.New("pedido desconhecido")
+		return "", errors.New("unknown request")
 	}
 	destino := a.plat.SalvarComo(titulo, nome)
 	if destino == "" {
@@ -265,7 +278,7 @@ func (a *App) AssinarTexto(texto string) (string, error) {
 		return "", ErrTravada
 	}
 	if strings.TrimSpace(texto) == "" {
-		return "", errors.New("Escreva o texto primeiro.")
+		return "", errors.New("Write the text first.")
 	}
 	return AssinarTexto(a.chave, texto)
 }
@@ -290,7 +303,7 @@ func (a *App) AssinarCaminhos(caminhos []string) ([]Assinado, error) {
 	for _, c := range caminhos {
 		r := Assinado{Arquivo: filepath.Base(c), Caminho: c}
 		if st, err := os.Stat(c); err != nil || st.IsDir() {
-			r.Erro = "não é um arquivo"
+			r.Erro = "not a file"
 		} else if dest, err := AssinarArquivo(a.chave, c); err != nil {
 			r.Erro = err.Error()
 		} else {
@@ -302,7 +315,7 @@ func (a *App) AssinarCaminhos(caminhos []string) ([]Assinado, error) {
 }
 
 func (a *App) EscolherArquivos() []string {
-	return a.plat.AbrirArquivos("Escolha o que assinar", true, "")
+	return a.plat.AbrirArquivos("Choose what to sign", true, "")
 }
 
 func (a *App) chaves(extra string) (openpgp.EntityList, error) {
@@ -310,7 +323,7 @@ func (a *App) chaves(extra string) (openpgp.EntityList, error) {
 	if strings.TrimSpace(extra) != "" {
 		x, err := lerChaves(extra)
 		if err != nil {
-			return nil, errors.New("Não consegui ler a chave pública colada.")
+			return nil, errors.New("Could not read the pasted public key.")
 		}
 		el = append(el, x...)
 	}
@@ -318,7 +331,7 @@ func (a *App) chaves(extra string) (openpgp.EntityList, error) {
 		el = append(el, a.chave)
 	}
 	if len(el) == 0 {
-		return nil, errors.New("Cole a chave pública de quem assinou (ou crie a sua).")
+		return nil, errors.New("Paste the public key of whoever signed it (or create yours).")
 	}
 	return el, nil
 }
@@ -350,9 +363,9 @@ func (a *App) VerificarCaminho(caminho, extra string) (Resultado, error) {
 	}
 	arq, sig := AcharPar(caminho)
 	if sig == "" {
-		fs := a.plat.AbrirArquivos("Não achei a assinatura ao lado. Escolha o .asc de "+filepath.Base(arq), false, "assinatura")
+		fs := a.plat.AbrirArquivos("No signature found next to it. Choose the .asc of "+filepath.Base(arq), false, "assinatura")
 		if len(fs) == 0 {
-			return Resultado{Motivo: "Sem a assinatura (.asc) não dá para verificar."}, nil
+			return Resultado{Motivo: "Without the signature (.asc) it cannot be verified."}, nil
 		}
 		sig = fs[0]
 	}
@@ -360,7 +373,7 @@ func (a *App) VerificarCaminho(caminho, extra string) (Resultado, error) {
 }
 
 func (a *App) EscolherParaVerificar() string {
-	fs := a.plat.AbrirArquivos("Escolha o arquivo assinado (ou o .asc dele)", false, "")
+	fs := a.plat.AbrirArquivos("Choose the signed file (or its .asc)", false, "")
 	if len(fs) == 0 {
 		return ""
 	}

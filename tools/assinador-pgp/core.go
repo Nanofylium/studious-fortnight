@@ -30,8 +30,8 @@ var cfg = &packet.Config{
 	KeyLifetimeSecs: 0,
 }
 
-var ErrSenha = errors.New("Senha errada.")
-var ErrTravada = errors.New("Digite a senha da chave primeiro.")
+var ErrSenha = errors.New("Wrong passphrase.")
+var ErrTravada = errors.New("Type the key passphrase first.")
 var ErrSemChave = errors.New("Crie ou importe sua chave primeiro.")
 
 func armar(tipo string, f func(io.Writer) error) (string, error) {
@@ -55,13 +55,13 @@ func GerarChave(nome, email, senha string) (priv, pub, rev string, err error) {
 	nome = strings.TrimSpace(nome)
 	email = strings.TrimSpace(email)
 	if nome == "" {
-		return "", "", "", errors.New("Coloque um nome.")
+		return "", "", "", errors.New("Enter a name.")
 	}
 	if strings.ContainsAny(nome+email, "()<>\x00") {
-		return "", "", "", errors.New("O nome e o e-mail não podem ter ( ) < >.")
+		return "", "", "", errors.New("The name and email cannot contain ( ) < >.")
 	}
 	if len([]rune(senha)) < 8 {
-		return "", "", "", errors.New("A senha precisa ter pelo menos 8 caracteres. Uma frase é melhor.")
+		return "", "", "", errors.New("The passphrase needs at least 8 characters. A sentence is better.")
 	}
 	e, err := openpgp.NewEntity(nome, "", email, cfg)
 	if err != nil {
@@ -95,7 +95,7 @@ func certificadoRevogacao(e *openpgp.Entity) (string, error) {
 	}
 	motivo := packet.KeyCompromised
 	sig.RevocationReason = &motivo
-	sig.RevocationReasonText = "Chave revogada pelo dono."
+	sig.RevocationReasonText = "Key revoked by its owner."
 	if err := sig.RevokeKey(e.PrimaryKey, e.PrivateKey, cfg); err != nil {
 		return "", err
 	}
@@ -105,7 +105,7 @@ func certificadoRevogacao(e *openpgp.Entity) (string, error) {
 func lerChaves(texto string) (openpgp.EntityList, error) {
 	t := strings.TrimSpace(texto)
 	if t == "" {
-		return nil, errors.New("chave vazia")
+		return nil, errors.New("empty key")
 	}
 	if strings.Contains(t, "-----BEGIN PGP") {
 		return openpgp.ReadArmoredKeyRing(strings.NewReader(t))
@@ -118,18 +118,18 @@ func lerChaves(texto string) (openpgp.EntityList, error) {
 func LerSecreta(dados []byte) (*openpgp.Entity, string, error) {
 	el, err := lerChaves(string(dados))
 	if err != nil {
-		return nil, "", fmt.Errorf("não consegui ler a chave: %v", err)
+		return nil, "", fmt.Errorf("could not read the key: %v", err)
 	}
 	for _, e := range el {
 		if e.PrivateKey != nil {
 			if !e.PrivateKey.Encrypted {
-				return nil, "", errors.New("essa chave secreta não tem senha. Coloque uma senha nela antes (no gpg: gpg --edit-key, passwd)")
+				return nil, "", errors.New("this secret key has no passphrase. Set one first (in gpg: gpg --edit-key, passwd)")
 			}
 			p, err := armar(openpgp.PrivateKeyType, func(w io.Writer) error { return e.SerializePrivateWithoutSigning(w, nil) })
 			return e, p, err
 		}
 	}
-	return nil, "", errors.New("esse arquivo tem só a chave pública. Para assinar é preciso a chave secreta (o backup)")
+	return nil, "", errors.New("this file only has the public key. Signing needs the secret key (the backup)")
 }
 
 func Destravar(e *openpgp.Entity, senha string) error {
@@ -156,7 +156,7 @@ func NomeDe(e *openpgp.Entity) string {
 	for n := range e.Identities {
 		return n
 	}
-	return "(sem nome)"
+	return "(no name)"
 }
 
 func Impressao(fp []byte) string {
@@ -218,7 +218,7 @@ type Resultado struct {
 }
 
 func dataBR(t time.Time) string {
-	return t.Local().Format("02/01/2006 às 15:04")
+	return t.Local().Format("2 Jan 2006, 15:04")
 }
 
 func verificar(chaves openpgp.EntityList, dados io.Reader, assinatura []byte) Resultado {
@@ -226,19 +226,19 @@ func verificar(chaves openpgp.EntityList, dados io.Reader, assinatura []byte) Re
 	if bytes.Contains(assinatura, []byte("-----BEGIN PGP SIGNATURE-----")) {
 		blk, err := armor.Decode(bytes.NewReader(assinatura))
 		if err != nil {
-			return Resultado{Motivo: "A assinatura está corrompida."}
+			return Resultado{Motivo: "The signature is corrupted."}
 		}
 		sigR = blk.Body
 	}
 	sig, quem, err := openpgp.VerifyDetachedSignature(chaves, dados, sigR, nil)
 	if err != nil {
 		if errors.Is(err, pgperr.ErrUnknownIssuer) || strings.Contains(err.Error(), "signature made by unknown entity") {
-			return Resultado{Motivo: "Essa assinatura foi feita por outra chave. Cole a chave pública de quem assinou."}
+			return Resultado{Motivo: "This signature was made by another key. Paste the public key of whoever signed it."}
 		}
 		if strings.Contains(err.Error(), "expired") {
-			return Resultado{Motivo: "A chave ou a assinatura venceu: " + err.Error()}
+			return Resultado{Motivo: "The key or the signature has expired: " + err.Error()}
 		}
-		return Resultado{Motivo: "ASSINATURA INVÁLIDA. O conteúdo foi alterado ou não foi assinado por esta chave."}
+		return Resultado{Motivo: "INVALID SIGNATURE. The content was changed, or it was not signed by this key."}
 	}
 	r := Resultado{Valida: true, Quem: NomeDe(quem), Impressao: Impressao(quem.PrimaryKey.Fingerprint)}
 	if sig != nil {
@@ -246,7 +246,7 @@ func verificar(chaves openpgp.EntityList, dados io.Reader, assinatura []byte) Re
 	}
 	if quem.Revoked(time.Now()) {
 		r.Valida = false
-		r.Motivo = "A assinatura confere, mas essa chave foi REVOGADA pelo dono. Não confie."
+		r.Motivo = "The signature matches, but this key was REVOKED by its owner. Do not trust it."
 	}
 	return r
 }
@@ -254,11 +254,11 @@ func verificar(chaves openpgp.EntityList, dados io.Reader, assinatura []byte) Re
 func VerificarTexto(chaves openpgp.EntityList, texto string) Resultado {
 	blk, _ := clearsign.Decode([]byte(strings.TrimSpace(texto) + "\n"))
 	if blk == nil {
-		return Resultado{Motivo: "Não achei um texto assinado. Ele começa com -----BEGIN PGP SIGNED MESSAGE-----"}
+		return Resultado{Motivo: "No signed text found. It starts with -----BEGIN PGP SIGNED MESSAGE-----"}
 	}
 	sigBody, err := io.ReadAll(blk.ArmoredSignature.Body)
 	if err != nil {
-		return Resultado{Motivo: "A assinatura está corrompida."}
+		return Resultado{Motivo: "The signature is corrupted."}
 	}
 	return verificar(chaves, bytes.NewReader(blk.Bytes), sigBody)
 }
@@ -286,11 +286,11 @@ func AcharPar(caminho string) (arquivo, assinatura string) {
 func VerificarArquivo(chaves openpgp.EntityList, arquivo, assinatura string) Resultado {
 	sig, err := os.ReadFile(assinatura)
 	if err != nil {
-		return Resultado{Motivo: "Não consegui abrir a assinatura: " + err.Error()}
+		return Resultado{Motivo: "Could not open the signature: " + err.Error()}
 	}
 	f, err := os.Open(arquivo)
 	if err != nil {
-		return Resultado{Motivo: "Não consegui abrir o arquivo: " + err.Error()}
+		return Resultado{Motivo: "Could not open the file: " + err.Error()}
 	}
 	defer f.Close()
 	r := verificar(chaves, f, sig)

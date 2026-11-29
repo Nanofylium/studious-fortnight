@@ -34,7 +34,7 @@ func main() {
 		AutoFocus: true,
 		DataPath:  filepath.Join(pastaDados(), "webview"),
 		WindowOptions: webview2.WindowOptions{
-			Title:  "Assinador Dağ Döş",
+			Title:  "Dağ Döş Signer",
 			Width:  900,
 			Height: 900,
 			IconId: 1,
@@ -43,9 +43,9 @@ func main() {
 	})
 	if w == nil {
 		if teste != nil {
-			teste.falhar("WebView2 não abriu")
+			teste.falhar("WebView2 did not open")
 		}
-		caixaErro("Assinador Dağ Döş", "Este Windows não tem o Microsoft Edge WebView2.\n\nBaixe e instale (é grátis, da Microsoft):\nhttps://go.microsoft.com/fwlink/p/?LinkId=2124703\n\nDepois abra o assinador de novo.")
+		caixaErro("Dağ Döş Signer", "This Windows does not have Microsoft Edge WebView2.\n\nDownload and install it (free, from Microsoft):\nhttps://go.microsoft.com/fwlink/p/?LinkId=2124703\n\nThen open the Signer again.")
 		os.Exit(1)
 	}
 	defer w.Destroy()
@@ -53,7 +53,7 @@ func main() {
 
 	for nome, f := range ligacoes(app) {
 		if err := w.Bind(nome, f); err != nil {
-			caixaErro("Assinador Dağ Döş", err.Error())
+			caixaErro("Dağ Döş Signer", err.Error())
 		}
 	}
 	if teste != nil {
