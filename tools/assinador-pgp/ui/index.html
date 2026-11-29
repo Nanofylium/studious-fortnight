@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dağ Döş Signer</title>
+<style>
+:root{
+  --bg:#03050a;--card:#0a0f18;--card2:#0e1522;--ink:#e4eefc;--muted:#8a9bb5;--line:#1c2a40;
+  --ice:#cfe0fa;--glow:#5d9cff;--accent:#7fb2ff;--accent-ink:#03050a;
+  --ok:#8fe0b0;--ok-bg:#0d241a;--bad:#ff9a9a;--bad-bg:#2a1013;--field:#060a12;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+body{background:radial-gradient(ellipse at 50% -10%,#0c1a33 0%,var(--bg) 60%) fixed}
+main{max-width:820px;margin:0 auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+header img{width:92px;height:92px;border-radius:50%;box-shadow:0 0 28px rgba(93,156,255,.35)}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.06em;font-size:1.7rem;margin:0;color:var(--ice);text-shadow:0 0 18px rgba(93,156,255,.45)}
+.sub{color:var(--muted);margin:2px 0 0;font-size:.93rem}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+nav button{flex:1 1 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 12px;border-radius:10px;font:inherit;cursor:pointer}
+nav button[aria-selected="true"]{border-color:var(--glow);box-shadow:0 0 0 1px var(--glow) inset,0 0 16px rgba(93,156,255,.25);color:var(--ice)}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+section.on{display:block}
+h2{font-family:Georgia,serif;font-weight:400;letter-spacing:.03em;color:var(--ice);font-size:1.25rem;margin:0 0 10px}
+h3{font-size:1rem;margin:22px 0 6px;color:var(--ice)}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
+input[type=text],input[type=email],input[type=password],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--glow)}
+textarea{min-height:130px;font-family:Consolas,ui-monospace,Menlo,monospace;font-size:.84rem;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{border:0;background:linear-gradient(180deg,#a9cbff,#6fa6ff);color:var(--accent-ink);padding:10px 16px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.btn.big{padding:16px 22px;font-size:1.05rem}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.ghost:hover{border-color:var(--glow)}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{color:var(--muted);font-size:.88rem;margin:6px 0 0}
+.msg{margin-top:12px;padding:12px 14px;border-radius:8px;display:none;white-space:pre-wrap;word-break:break-word}
+.msg.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid #1f4a33}
+.msg.bad{display:block;background:var(--bad-bg);color:var(--bad);border:1px solid #4a1f24}
+.msg.info{display:block;background:var(--field);border:1px solid var(--line)}
+.fp{font-family:Consolas,ui-monospace,Menlo,monospace;font-size:1rem;letter-spacing:.04em;color:var(--ice)}
+.keybox{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card2);margin-top:6px}
+.lock{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card2);margin-bottom:14px}
+.lock.aberta{border-color:#1f4a33}
+.hide{display:none!important}
+.lista{margin:8px 0 0;padding:0;list-style:none}
+.lista li{padding:6px 0;border-bottom:1px solid var(--line)}
+.lista li:last-child{border:0}
+.lista a{color:var(--accent);cursor:pointer;text-decoration:underline;margin-left:6px;font-size:.88rem}
+ol.passos{padding-left:20px;margin:6px 0}
+ol.passos li{margin:6px 0}
+code{font-family:Consolas,ui-monospace,Menlo,monospace;font-size:.86em;background:var(--field);border:1px solid var(--line);padding:1px 5px;border-radius:4px;white-space:nowrap}
+pre{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;font-size:.84rem}
+footer{color:var(--muted);font-size:.78rem;margin-top:20px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="{{LOGO}}" alt="">
+    <div>
+      <h1>Dağ Döş Signer</h1>
+      <p class="sub">Sign any file or text with PGP. Works offline, and the secret key never leaves this computer.</p>
+    </div>
+  </header>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="assinar" aria-selected="true">Sign</button>
+    <button role="tab" data-tab="verificar">Verify</button>
+    <button role="tab" data-tab="chave">My key</button>
+    <button role="tab" data-tab="provar">How to prove it was me</button>
+  </nav>
+
+  <!-- ASSINAR -->
+  <section id="assinar" class="on">
+    <div id="avisoSemChave" class="msg info">First create your key in the <strong>My key</strong> tab. It takes one click.</div>
+    <div id="lockBox" class="lock hide">
+      <div id="lockTravada">
+        <label for="senha" style="margin-top:0">Key passphrase</label>
+        <div class="row" style="margin-top:4px">
+          <input id="senha" type="password" style="flex:1 1 220px" autocomplete="current-password">
+          <button class="btn" id="btnDestravar">Unlock</button>
+        </div>
+        <p class="hint">Type it once. The key stays unlocked until you close the program.</p>
+      </div>
+      <div id="lockAberta" class="row hide" style="margin-top:0;justify-content:space-between">
+        <span>🔓 Key unlocked: <strong id="lockNome"></strong></span>
+        <button class="btn ghost" id="btnTravar">Lock</button>
+      </div>
+    </div>
+
+    <h2>Files</h2>
+    <p class="hint" style="margin-top:0">Any file: .zip, .jpg, .wav, .pdf. The file does not change. A <code>.asc</code> with the signature appears next to it (e.g. <code>cover.jpg</code> → <code>cover.jpg.asc</code>). Send both together.</p>
+    <div class="row"><button class="btn big" id="btnEscolher">Choose files and sign</button></div>
+    <p class="hint">Tip: dropping files onto the program icon also opens it ready to sign them.</p>
+    <div class="msg" id="aMsg"></div>
+    <ul class="lista" id="aLista"></ul>
+
+    <h2 style="margin-top:26px">Text</h2>
+    <textarea id="tEntrada" placeholder="Write or paste here: a notice, a lyric, the cipher of a song…"></textarea>
+    <div class="row"><button class="btn" id="btnAssTexto">Sign text</button></div>
+    <div class="msg" id="tMsg"></div>
+    <div id="tSaidaBox" class="hide">
+      <label for="tSaida">Signed text</label>
+      <textarea id="tSaida" readonly style="min-height:200px"></textarea>
+      <div class="row"><button class="btn" id="btnCopiaTexto">Copy</button></div>
+    </div>
+  </section>
+
+  <!-- VERIFICAR -->
+  <section id="verificar">
+    <h2>Verify a file</h2>
+    <p class="hint" style="margin-top:0">Choose the file (or its <code>.asc</code>). The signature next to it is found automatically.</p>
+    <div class="row"><button class="btn big" id="btnVerArq">Choose a file to verify</button></div>
+    <h3>or a signed text</h3>
+    <textarea id="vTexto" placeholder="-----BEGIN PGP SIGNED MESSAGE-----"></textarea>
+    <div class="row"><button class="btn" id="btnVerTexto">Verify text</button></div>
+    <h3>Someone else's key (optional)</h3>
+    <p class="hint" style="margin-top:0">Leave it empty to check against the Dağ Döş key on this computer.</p>
+    <textarea id="vChave" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----" style="min-height:70px"></textarea>
+    <div class="msg" id="vMsg"></div>
+  </section>
+
+  <!-- CHAVE -->
+  <section id="chave">
+    <div id="semChave">
+      <h2>Generate the key pair</h2>
+      <p class="hint" style="margin-top:0">Creates two keys that belong together: the <strong>secret</strong> one (only yours, it signs) and the <strong>public</strong> one (for everyone, it checks). Do this only once.</p>
+      <label for="gNome">Name</label>
+      <input id="gNome" type="text" value="Dağ Döş">
+      <label for="gEmail">Email (optional)</label>
+      <input id="gEmail" type="email" placeholder="contact@dagdosmusic.com">
+      <label for="gSenha">Key passphrase</label>
+      <input id="gSenha" type="password" autocomplete="new-password">
+      <label for="gSenha2">Repeat the passphrase</label>
+      <input id="gSenha2" type="password" autocomplete="new-password">
+      <p class="hint">Use a long sentence you will not forget. Without it nobody can sign, not even you.</p>
+      <div class="row"><button class="btn big" id="btnGerar">Generate key pair</button></div>
+      <div class="msg" id="gMsg"></div>
+
+      <h3>I already have a key</h3>
+      <p class="hint" style="margin-top:0">Open the secret key backup (<code>.asc</code>) made by this program, by the Signer page or by gpg/Kleopatra.</p>
+      <div class="row"><button class="btn ghost" id="btnImportar">Open secret key backup</button></div>
+      <div class="msg" id="iMsg"></div>
+    </div>
+
+    <div id="comChave" class="hide">
+      <h2>Your key</h2>
+      <div class="keybox">
+        <div><strong id="kNome"></strong></div>
+        <div class="hint" style="margin:2px 0 4px">Fingerprint (the key's "identity")</div>
+        <div class="fp" id="kFp"></div>
+        <div class="hint" id="kData"></div>
+      </div>
+
+      <h3>1. Publish the public key</h3>
+      <p class="hint" style="margin-top:0">Put it on the website, e.g. <code>dagdosmusic.com/dagdos.asc</code>, and write the fingerprint on the same page.</p>
+      <div class="row">
+        <button class="btn" id="btnPub">Save public key</button>
+        <button class="btn ghost" id="btnPubCopia">Copy public key</button>
+      </div>
+
+      <h3>2. Keep the backup</h3>
+      <p class="hint" style="margin-top:0">Keep it on a USB stick or in a password manager. Never publish these two.</p>
+      <div class="row">
+        <button class="btn ghost" id="btnPriv">Save secret key backup</button>
+        <button class="btn ghost" id="btnRev">Save revocation certificate</button>
+      </div>
+      <p class="hint">The revocation certificate tells the world the key is no longer valid, if it leaks or the passphrase is lost.</p>
+
+      <h3>This computer</h3>
+      <p class="hint" style="margin-top:0">The key is stored here, locked by the passphrase: <code id="kPasta"></code></p>
+      <div class="row"><button class="btn ghost" id="btnRemover">Remove the key from this computer</button></div>
+      <div class="msg" id="kMsg"></div>
+    </div>
+  </section>
+
+  <!-- PROVAR -->
+  <section id="provar">
+    <h2>How someone confirms it was you</h2>
+    <p>The idea is simple: only your <strong>secret</strong> key can make a signature that your <strong>public</strong> key accepts. If a single byte of the file changes, the signature no longer matches.</p>
+    <ol class="passos">
+      <li><strong>You publish</strong> the public key and the fingerprint somewhere that is yours: the <code>dagdosmusic.com</code> website, your Instagram bio, Bandcamp. The more of your places show the same fingerprint, the harder it is for anyone to pretend to be you.</li>
+      <li><strong>You sign</strong> the file here and send it together with the <code>.asc</code>.</li>
+      <li><strong>They download</strong> your public key from the website and check the fingerprint.</li>
+      <li><strong>They verify</strong> with any PGP program. If it says "good signature" with the name Dağ Döş and the same fingerprint as the website, it was you, and the file is exactly what you signed.</li>
+    </ol>
+    <h3>With gpg (Windows, Mac, Linux)</h3>
+<pre>gpg --import dag-dos-public-key.asc
+gpg --verify cover.jpg.asc cover.jpg</pre>
+    <p class="hint">It should show <code>Good signature from "Dağ Döş"</code> and the fingerprint. The warning "not certified with a trusted signature" is normal: it only means they have not marked your key as trusted in their own gpg yet.</p>
+    <h3>In Kleopatra (Windows) or GPG Suite (Mac)</h3>
+    <p class="hint" style="margin-top:0">Import the public key, then right-click the <code>.asc</code> and choose verify.</p>
+    <h3>In this program</h3>
+    <p class="hint" style="margin-top:0">The Verify tab. If it is your key, it shows "Signed by Dağ Döş" in green.</p>
+  </section>
+
+  <footer>OpenPGP format (Ed25519) · works with gpg, Kleopatra, GPG Suite</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var st={},pendentes=null;
+function $(id){return document.getElementById(id)}
+function show(id,kind,text){var e=$(id);e.className="msg "+kind;e.textContent=text}
+function clear(id){var e=$(id);e.className="msg";e.textContent=""}
+function msgErro(e){return typeof e==="string"?e:(e&&e.message)||String(e)}
+function copiar(txt,msgId){
+  var t=document.createElement("textarea");t.value=txt;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();
+  var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  t.remove();
+  if(ok)show(msgId,"ok","Copied.");
+  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){show(msgId,"ok","Copied.")},function(){show(msgId,"bad","Could not copy.")});
+}
+async function acao(btn,fn){btn.disabled=true;try{await fn()}finally{btn.disabled=false}}
+
+Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){
+  b.addEventListener("click",function(){irPara(b.dataset.tab)});
+});
+function irPara(tab){
+  Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(x){x.setAttribute("aria-selected",x.dataset.tab===tab?"true":"false")});
+  Array.prototype.forEach.call(document.querySelectorAll("section"),function(s){s.classList.toggle("on",s.id===tab)});
+}
+
+function aplicar(s){
+  st=s||st;
+  $("semChave").classList.toggle("hide",st.temChave);$("comChave").classList.toggle("hide",!st.temChave);
+  $("avisoSemChave").classList.toggle("hide",st.temChave);
+  $("lockBox").classList.toggle("hide",!st.temChave);
+  $("lockBox").classList.toggle("aberta",!!st.destravada);
+  $("lockTravada").classList.toggle("hide",!!st.destravada);$("lockAberta").classList.toggle("hide",!st.destravada);
+  if(st.temChave){
+    $("kNome").textContent=st.nome;$("lockNome").textContent=st.nome;
+    $("kFp").textContent=st.impressao;$("kData").textContent="Created "+st.criada;
+    $("kPasta").textContent=st.pasta;
+  }
+}
+
+async function destravar(){
+  var s=$("senha").value;
+  if(!s){show("aMsg","bad","Type the key passphrase.");$("senha").focus();return false}
+  try{aplicar(await pgpDestravar(s));$("senha").value="";clear("aMsg");if(pendentes){var p=pendentes;pendentes=null;setTimeout(function(){assinarCaminhos(p)},0)}return true}
+  catch(e){show("aMsg","bad",msgErro(e));$("senha").select();return false}
+}
+async function garantirAberta(){
+  if(!st.temChave){irPara("chave");return false}
+  if(st.destravada)return true;
+  return destravar();
+}
+$("btnDestravar").addEventListener("click",function(){acao(this,destravar)});
+$("senha").addEventListener("keydown",function(e){if(e.key==="Enter")destravar()});
+$("btnTravar").addEventListener("click",async function(){aplicar(await pgpTravar())});
+
+// assinar arquivos
+async function assinarCaminhos(caminhos){
+  if(!caminhos||!caminhos.length)return;
+  if(!(await garantirAberta())){show("aMsg","info",(st.temChave?"Type the passphrase and click Unlock. ":"")+"These files are waiting:\n"+caminhos.join("\n"));pendentes=caminhos;return}
+  show("aMsg","info","Signing "+caminhos.length+" file(s)…");
+  try{
+    var r=await pgpAssinarCaminhos(caminhos);
+    var ok=r.filter(function(x){return !x.erro}).length;
+    show("aMsg",ok===r.length?"ok":"bad",ok===r.length?"Done. "+ok+" file(s) signed. The signature is next to each one.":"Some files failed.");
+    var ul=$("aLista");ul.innerHTML="";
+    r.forEach(function(x){
+      var li=document.createElement("li");
+      li.textContent=x.erro?("✖ "+x.arquivo+": "+x.erro):("✔ "+x.arquivo+"  →  "+x.assinatura);
+      if(!x.erro){var a=document.createElement("a");a.textContent="show in folder";a.onclick=function(){pgpMostrarNaPasta(x.caminho+".asc")};li.appendChild(a)}
+      ul.appendChild(li);
+    });
+  }catch(e){show("aMsg","bad",msgErro(e))}
+}
+$("btnEscolher").addEventListener("click",function(){acao(this,async function(){
+  if(!st.temChave){irPara("chave");show("gMsg","info","Create your key first.");return}
+  if(!(await garantirAberta()))return;
+  var fs=await pgpEscolherArquivos();
+  await assinarCaminhos(fs);
+})});
+
+// assinar texto
+$("btnAssTexto").addEventListener("click",function(){acao(this,async function(){
+  if(!$("tEntrada").value.trim())return show("tMsg","bad","Write the text first.");
+  if(!(await garantirAberta()))return show("tMsg","bad","Type the passphrase at the top and click Unlock.");
+  try{$("tSaida").value=await pgpAssinarTexto($("tEntrada").value);$("tSaidaBox").classList.remove("hide");show("tMsg","ok","Signed by "+st.nome+".")}
+  catch(e){show("tMsg","bad",msgErro(e))}
+})});
+$("btnCopiaTexto").addEventListener("click",function(){copiar($("tSaida").value,"tMsg")});
+
+// verificar
+function mostrarResultado(r){
+  if(r.valida){
+    var t=(r.ehDono?"✔ Signed by Dağ Döş (your key)":"✔ Valid signature")+"\n";
+    if(r.arquivo)t+="File: "+r.arquivo+"\n";
+    t+="Signed by: "+r.quem+"\nFingerprint: "+r.impressao+"\nWhen: "+r.data;
+    show("vMsg","ok",t);
+  }else show("vMsg","bad",(r.arquivo?r.arquivo+"\n":"")+r.motivo);
+}
+$("btnVerArq").addEventListener("click",function(){acao(this,async function(){
+  try{var c=await pgpEscolherParaVerificar();if(!c)return;show("vMsg","info","Verifying…");mostrarResultado(await pgpVerificarCaminho(c,$("vChave").value))}
+  catch(e){show("vMsg","bad",msgErro(e))}
+})});
+$("btnVerTexto").addEventListener("click",function(){acao(this,async function(){
+  try{mostrarResultado(await pgpVerificarTexto($("vTexto").value,$("vChave").value))}
+  catch(e){show("vMsg","bad",msgErro(e))}
+})});
+
+// chave
+$("btnGerar").addEventListener("click",function(){acao(this,async function(){
+  var s1=$("gSenha").value,s2=$("gSenha2").value;
+  if(s1!==s2)return show("gMsg","bad","The two passphrases do not match.");
+  show("gMsg","info","Generating…");
+  try{
+    aplicar(await pgpGerarChave($("gNome").value,$("gEmail").value,s1));
+    $("gSenha").value=$("gSenha2").value="";clear("gMsg");
+    show("kMsg","ok","Key pair created. Now save the public key for the website, and keep the backup and the revocation certificate off this computer.");
+  }catch(e){show("gMsg","bad",msgErro(e))}
+})});
+$("btnImportar").addEventListener("click",function(){acao(this,async function(){
+  try{var s=await pgpImportarChave();aplicar(s);if(s.temChave)show("kMsg","ok","Key opened. Type the passphrase in the Sign tab to use it.")}
+  catch(e){show("iMsg","bad",msgErro(e))}
+})});
+function exportar(qual){return function(){acao(this,async function(){
+  try{var p=await pgpExportar(qual);if(p)show("kMsg","ok","Saved to:\n"+p)}
+  catch(e){show("kMsg","bad",msgErro(e))}
+})}}
+$("btnPub").addEventListener("click",exportar("publica"));
+$("btnPriv").addEventListener("click",exportar("secreta"));
+$("btnRev").addEventListener("click",exportar("revogacao"));
+$("btnPubCopia").addEventListener("click",async function(){try{copiar(await pgpChavePublica(),"kMsg")}catch(e){show("kMsg","bad",msgErro(e))}});
+$("btnRemover").addEventListener("click",async function(){
+  if(this.dataset.conf!=="1"){this.dataset.conf="1";this.textContent="Click again to confirm (did you save the backup?)";return}
+  this.dataset.conf="";this.textContent="Remove the key from this computer";
+  aplicar(await pgpRemoverChave());clear("kMsg");
+});
+
+// start
+(async function(){
+  try{
+    aplicar(await pgpEstado());
+    var args=await pgpArgumentos();
+    if(!st.temChave)irPara("chave");
+    if(args&&args.length){
+      var asc=args.filter(function(a){return /\.(asc|sig)$/i.test(a)});
+      if(asc.length===args.length){irPara("verificar");mostrarResultado(await pgpVerificarCaminho(args[0],""))}
+      else if(st.temChave){show("aMsg","info","Type the passphrase and click Unlock to sign:\n"+args.join("\n"));pendentes=args;$("senha").focus()}
+    }
+  }catch(e){show("aMsg","bad",msgErro(e))}
+  window.__pronto=true;
+})();
+})();
+</script>
+</body>
+</html>

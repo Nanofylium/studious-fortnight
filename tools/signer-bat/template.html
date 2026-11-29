@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Dağ Döş Signer</title>
+<style>
+/*FONTS*/
+:root{--ice:#dbe8ff;--ice-dim:#9fb6dd;--glow:#6fb0ff;--deep:#02040a;--panel:rgba(4,10,26,.7);--line:rgba(130,180,255,.22);--field:rgba(2,6,18,.6);--ok:#8fe3b5;--bad:#ff9a9a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{min-height:100vh;color:var(--ice);font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;line-height:1.55;
+  background:radial-gradient(ellipse at 50% 18%,rgba(60,110,220,.22),transparent 55%),radial-gradient(ellipse at 50% 110%,#0b1a3a,#02040a 70%) fixed,var(--deep)}
+main{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+header{text-align:center;margin-bottom:22px}
+header img{width:min(46vw,200px);height:auto;filter:drop-shadow(0 0 34px rgba(80,150,255,.3))}
+header h1{font-family:"Cinzel",serif;font-weight:600;font-size:clamp(26px,4vw,36px);letter-spacing:.08em;color:#fff;text-shadow:0 0 22px rgba(111,176,255,.4);margin-top:2px}
+header p{font-style:italic;color:var(--ice-dim);max-width:560px;margin:6px auto 0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:0 0 18px;font-family:"Cinzel",serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+nav button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ice-dim);background:none;border:0;border-bottom:1px solid transparent;padding:6px 0;cursor:pointer}
+nav button:hover{color:#fff}
+nav button[aria-selected=true]{color:#fff;border-bottom-color:var(--glow);text-shadow:0 0 12px rgba(111,176,255,.7)}
+section{display:none;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:30px 32px;position:relative;backdrop-filter:blur(6px)}
+section.on{display:block}
+section::before,section::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--glow)}
+section::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+section::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+h2{font-family:"Cinzel",serif;font-weight:600;font-size:26px;letter-spacing:.06em;color:#fff;margin-bottom:4px}
+h3{font-family:"Cinzel",serif;font-weight:600;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--glow);margin:26px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+label{display:block;font-family:"Cinzel",serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ice-dim);margin:16px 0 6px}
+input[type=text],input[type=email],input[type=password],textarea{width:100%;font:inherit;font-size:17px;color:#fff;background:var(--field);border:1px solid var(--line);border-radius:2px;padding:10px 12px;outline:none}
+input:focus,textarea:focus{border-color:var(--glow);box-shadow:0 0 16px rgba(111,176,255,.25)}
+textarea{min-height:130px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.45}
+input[type=file]{font:inherit;font-size:16px;color:var(--ice);max-width:100%}
+input[type=file]::file-selector-button{font-family:"Cinzel",serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ice);background:transparent;border:1px solid var(--line);padding:9px 14px;margin-right:12px;cursor:pointer}
+::placeholder{color:#5f7398}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:"Cinzel",serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#fff;background:rgba(111,176,255,.08);border:1px solid var(--glow);padding:12px 18px;border-radius:2px;cursor:pointer}
+.btn::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--glow);box-shadow:0 0 10px var(--glow);flex:none}
+.btn:hover{background:rgba(111,176,255,.18);box-shadow:0 0 22px rgba(111,176,255,.4)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ice)}
+.btn.ghost::before{background:transparent;border:1px solid var(--ice-dim);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:wait}
+.hint{color:var(--ice-dim);font-size:16px;margin-top:6px}
+.lead{font-style:italic;color:var(--ice-dim);margin-bottom:6px}
+.msg{display:none;margin-top:14px;padding:10px 14px;border-left:2px solid var(--glow);background:rgba(111,176,255,.08);white-space:pre-wrap;word-break:break-word;font-size:17px}
+.msg.ok,.msg.bad,.msg.info{display:block}
+.msg.ok{border-color:var(--ok);color:#d9f7e7}
+.msg.bad{border-color:var(--bad);color:#ffdada;background:rgba(255,120,120,.08)}
+.keybox{border:1px solid var(--line);padding:14px 16px;margin-top:8px;background:rgba(2,6,18,.4)}
+.keybox strong{font-family:"Cinzel",serif;font-weight:600;letter-spacing:.08em;font-size:18px;color:#fff}
+.fp{font-family:ui-monospace,Consolas,monospace;font-size:15px;color:#fff;word-spacing:.2em}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.8em;color:#cfe3ff;background:rgba(111,176,255,.1);padding:1px 5px;border-radius:3px;word-break:break-all}
+.hide{display:none!important}
+footer{text-align:center;margin-top:26px;font-family:"Cinzel",serif;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#5f7398}
+footer a{color:inherit}
+@media (max-width:600px){body{font-size:17px}section{padding:24px 18px}nav{gap:4px 14px;font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="data:image/webp;base64,/*LOGO*/" alt="Dağ Döş">
+    <h1>Dağ Döş Signer</h1>
+    <p>Sign texts and files with PGP, and check signatures. Works offline; the secret key never leaves this computer. Signatures open in Kleopatra, gpg and any OpenPGP program.</p>
+  </header>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="key" aria-selected="true">1. My key</button>
+    <button role="tab" data-tab="text" aria-selected="false">2. Sign text</button>
+    <button role="tab" data-tab="file" aria-selected="false">3. Sign files</button>
+    <button role="tab" data-tab="verify" aria-selected="false">4. Verify</button>
+  </nav>
+
+  <section id="key" class="on">
+    <div id="noKey">
+      <h2>Create your key</h2>
+      <p class="lead">You do this once. After that, you just sign.</p>
+      <label for="gName">Name</label>
+      <input id="gName" type="text" value="Dağ Döş">
+      <label for="gEmail">Email (optional)</label>
+      <input id="gEmail" type="email" placeholder="contact@dagdosmusic.com">
+      <label for="gPass">Key passphrase</label>
+      <input id="gPass" type="password" autocomplete="new-password">
+      <label for="gPass2">Repeat the passphrase</label>
+      <input id="gPass2" type="password" autocomplete="new-password">
+      <p class="hint">Use a long sentence you will not forget. Without it nobody can sign, not even you.</p>
+      <div class="row"><button class="btn" id="btnGen">Create key</button></div>
+      <div class="msg" id="gMsg"></div>
+
+      <h3>I already have a key</h3>
+      <p class="hint">Open the secret key backup (<code>.asc</code>) or paste its text.</p>
+      <div class="row"><input type="file" id="impFile" accept=".asc,.gpg,.key,.txt"></div>
+      <textarea id="impText" placeholder="-----BEGIN PGP PRIVATE KEY BLOCK-----" style="margin-top:10px;min-height:90px" aria-label="Secret key"></textarea>
+      <div class="row"><button class="btn ghost" id="btnImport">Use this key</button></div>
+      <div class="msg" id="iMsg"></div>
+    </div>
+
+    <div id="hasKey" class="hide">
+      <h2>Your key</h2>
+      <div class="keybox">
+        <strong id="kId"></strong>
+        <div class="hint">Fingerprint</div>
+        <div class="fp" id="kFp"></div>
+        <div class="hint" id="kDate"></div>
+      </div>
+      <h3>Publish</h3>
+      <p class="hint">The public key is what everyone uses to check your signatures. Put it on the website and show the fingerprint above next to it.</p>
+      <div class="row">
+        <button class="btn" id="btnPub">Download public key</button>
+        <button class="btn ghost" id="btnPubCopy">Copy public key</button>
+      </div>
+      <h3>Backup (keep it off this computer)</h3>
+      <p class="hint">The secret key is saved locked by your passphrase. Keep it on a USB stick or in a password manager. Never publish it.</p>
+      <div class="row">
+        <button class="btn ghost" id="btnPriv">Download secret key backup</button>
+        <button class="btn ghost" id="btnRev">Download revocation certificate</button>
+      </div>
+      <p class="hint">The revocation certificate tells the world the key is no longer valid, if it leaks or the passphrase is lost.</p>
+      <h3>This computer</h3>
+      <div class="row">
+        <button class="btn ghost" id="btnLock">Lock (forget the passphrase)</button>
+        <button class="btn ghost" id="btnForget">Remove the key from this computer</button>
+      </div>
+      <div class="msg" id="kMsg"></div>
+    </div>
+  </section>
+
+  <section id="text">
+    <h2>Sign text</h2>
+    <p class="lead">A notice, a lyric, the cipher of a song…</p>
+    <label for="tIn">Text</label>
+    <textarea id="tIn" placeholder="Write or paste here."></textarea>
+    <div class="passBox">
+      <label for="tPass">Key passphrase</label>
+      <input id="tPass" type="password" class="pass" autocomplete="current-password">
+    </div>
+    <div class="row"><button class="btn" id="btnSignText">Sign</button></div>
+    <div class="msg" id="tMsg"></div>
+    <div id="tOutBox" class="hide">
+      <label for="tOut">Signed text</label>
+      <textarea id="tOut" readonly style="min-height:220px"></textarea>
+      <div class="row">
+        <button class="btn" id="btnCopyText">Copy</button>
+        <button class="btn ghost" id="btnSaveText">Download .txt.asc</button>
+      </div>
+      <p class="hint">Paste it anywhere (site, post, email). Anyone can check it with <code>gpg --verify</code> or in the Verify tab.</p>
+    </div>
+  </section>
+
+  <section id="file">
+    <h2>Sign files</h2>
+    <p class="lead">Any file: WAV, cover art, PDF, zip, exe.</p>
+    <p class="hint">The file does not change. A signature <code>.asc</code> is created to travel with it.</p>
+    <label for="aFiles">Files</label>
+    <input type="file" id="aFiles" multiple>
+    <div class="passBox">
+      <label for="aPass">Key passphrase</label>
+      <input id="aPass" type="password" class="pass" autocomplete="current-password">
+    </div>
+    <div class="row"><button class="btn" id="btnSignFiles">Sign and download .asc</button></div>
+    <div class="msg" id="aMsg"></div>
+  </section>
+
+  <section id="verify">
+    <h2>Verify</h2>
+    <p class="lead">Did it really come from who it says?</p>
+    <div id="ddBox" class="keybox hide"><strong>Dağ Döş</strong><div class="hint">Official key, built into this Signer</div><div class="fp" id="ddFp"></div></div>
+    <label for="vText">Signed text</label>
+    <textarea id="vText" placeholder="-----BEGIN PGP SIGNED MESSAGE-----"></textarea>
+    <h3>or a file and its signature</h3>
+    <label for="vFile">File</label>
+    <input type="file" id="vFile">
+    <label for="vSig">Signature (.asc or .sig)</label>
+    <input type="file" id="vSig" accept=".asc,.sig,.gpg">
+    <h3>Signer's key</h3>
+    <p class="hint">Leave it empty to use the Dağ Döş key and your own. To check someone else, paste their public key.</p>
+    <textarea id="vKey" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----" style="min-height:80px" aria-label="Signer's public key"></textarea>
+    <div class="row"><button class="btn" id="btnVerify">Verify</button></div>
+    <div class="msg" id="vMsg"></div>
+  </section>
+
+  <footer>Dağ Döş · uses OpenPGP.js 6.3.2 (LGPL-3.0, unmodified) · Ed25519/Curve25519 keys, OpenPGP v4</footer>
+</main>
+<script type="text/plain" id="dagdosKey">/*DAGDOSKEY*/</script>
+<script>
+/*OPENPGP*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
