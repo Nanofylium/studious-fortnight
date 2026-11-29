@@ -8,7 +8,7 @@ A static site for encrypting and decrypting messages and files with OpenPGP, rig
 2. Drag this whole folder (or unzip `dagdos-pgp-site-netlify.zip` and drag the `pgp-site` folder) onto the page.
 3. Done. Netlify reads `netlify.toml` and `_headers` from the folder, which set the security policy. There is no build step.
 
-To use your own address (for example `pgp.dagdosmusic.com.br`), go to *Domain management* on Netlify and add the subdomain.
+To use your own address (for example `pgp.dagdosmusic.com`), go to *Domain management* on Netlify and add the subdomain.
 
 ## What it does
 
